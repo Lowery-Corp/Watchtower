@@ -4,7 +4,7 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     working_dir: /app
-    command: sh -c "npm install --prefer-offline --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
+    command: sh -c "npm ci --prefer-offline --no-audit --no-fund && npm run dev -- --host 0.0.0.0"
     env_file:
       - ./frontend/.env
     ports:
@@ -39,7 +39,7 @@ services:
       - ./backend:/app
 
   postgres:
-    image: pgvector/pgvector:pg17
+    image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     env_file:
       - .env
     ports:
@@ -51,7 +51,7 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
 
   db-cache:
-    image: redis:latest
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     volumes:

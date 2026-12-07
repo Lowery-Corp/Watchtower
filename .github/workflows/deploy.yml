@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: watchtower-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   BACKEND_IMAGE_NAME: watchtower-backend
@@ -18,9 +18,13 @@ env:
 
 jobs:
   build-images:
+    if: github.ref == 'refs/heads/main'
     name: Build container images
     runs-on: ubuntu-latest
     environment: build and deploy
+    outputs:
+      backend_digest: ${{ steps.backend.outputs.digest }}
+      frontend_digest: ${{ steps.frontend.outputs.digest }}
 
     steps:
       - name: Checkout repository
@@ -38,30 +42,33 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build and push backend image
+        id: backend
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.BACKEND_IMAGE_NAME }}:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.BACKEND_IMAGE_NAME }}:${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.BACKEND_IMAGE_NAME }}:${{ github.sha }}
+          sbom: true
+          provenance: mode=max
           cache-from: type=gha,scope=watchtower-backend
           cache-to: type=gha,mode=max,scope=watchtower-backend
 
       - name: Build and push frontend image
+        id: frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
           push: true
-          tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FRONTEND_IMAGE_NAME }}:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ github.sha }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FRONTEND_IMAGE_NAME }}:${{ github.sha }}
+          sbom: true
+          provenance: mode=max
           cache-from: type=gha,scope=watchtower-frontend
           cache-to: type=gha,mode=max,scope=watchtower-frontend
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Deploy production stack
     needs: build-images
     runs-on: ubuntu-latest
@@ -110,7 +117,7 @@ jobs:
               restart: unless-stopped
 
             postgres:
-              image: pgvector/pgvector:pg17
+              image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
               env_file:
                 - ./.env
               volumes:
@@ -124,7 +131,7 @@ jobs:
               restart: unless-stopped
 
             db-cache:
-              image: redis:7-alpine
+              image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
               command: ["redis-server", "--save", "", "--appendonly", "no"]
               healthcheck:
                 test: ["CMD", "redis-cli", "ping"]
@@ -193,9 +200,8 @@ jobs:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
           SERVER_APP_DIR: ${{ secrets.SERVER_APP_DIR }}
-          IMAGE_TAG: ${{ github.sha }}
-          BACKEND_IMAGE_NAME: ${{ env.BACKEND_IMAGE_NAME }}
-          FRONTEND_IMAGE_NAME: ${{ env.FRONTEND_IMAGE_NAME }}
+          BACKEND_IMAGE_REF: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.BACKEND_IMAGE_NAME }}@${{ needs.build-images.outputs.backend_digest }}
+          FRONTEND_IMAGE_REF: ${{ secrets.DOCKERHUB_USERNAME }}/${{ env.FRONTEND_IMAGE_NAME }}@${{ needs.build-images.outputs.frontend_digest }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
@@ -204,13 +210,14 @@ jobs:
           protocol: tcp4
           timeout: 2m
           command_timeout: 10m
-          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,SERVER_APP_DIR,IMAGE_TAG,BACKEND_IMAGE_NAME,FRONTEND_IMAGE_NAME
+          envs: DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,SERVER_APP_DIR,BACKEND_IMAGE_REF,FRONTEND_IMAGE_REF
           script: |
             set -eu
             : "${SERVER_APP_DIR:?SERVER_APP_DIR secret is required}"
             : "${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME secret is required}"
             : "${DOCKERHUB_TOKEN:?DOCKERHUB_TOKEN secret is required}"
-            : "${IMAGE_TAG:?GitHub commit tag is required}"
+            : "${BACKEND_IMAGE_REF:?Backend image digest reference is required}"
+            : "${FRONTEND_IMAGE_REF:?Frontend image digest reference is required}"
             cd "$SERVER_APP_DIR"
 
             for required_file in \
@@ -229,8 +236,8 @@ jobs:
               --username "$DOCKERHUB_USERNAME" \
               --password-stdin
 
-            WATCHTOWER_BACKEND_IMAGE="${DOCKERHUB_USERNAME}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
-            WATCHTOWER_FRONTEND_IMAGE="${DOCKERHUB_USERNAME}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+            WATCHTOWER_BACKEND_IMAGE="$BACKEND_IMAGE_REF"
+            WATCHTOWER_FRONTEND_IMAGE="$FRONTEND_IMAGE_REF"
             export WATCHTOWER_BACKEND_IMAGE WATCHTOWER_FRONTEND_IMAGE
             COMPOSE_FILE=docker-compose.deploy.yml
             export COMPOSE_FILE
