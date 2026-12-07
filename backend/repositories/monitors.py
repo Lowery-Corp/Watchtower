@@ -1,13 +1,17 @@
+import asyncio
+from datetime import datetime
 from typing import Any
 from uuid import UUID
-from datetime import datetime
-from httpxC.http_client import http_client
 
-from repositories.helpers import gen_id
 from db.database import database
-from schemas.monitors import CreateMonitorRequest, UpdateMonitorRequest
-
 from repositories.environments import get_environments_by_project
+from repositories.helpers import gen_id
+from schemas.monitors import CreateMonitorRequest, UpdateMonitorRequest
+from services.monitor_security import MAX_MONITORS_PER_USER, monitor_request
+
+
+_monitor_creation_locks: dict[UUID, asyncio.Lock] = {}
+
 
 async def get_monitors(
     user_id: UUID,
@@ -32,32 +36,47 @@ async def get_monitors(
     return current_environment_monitors
 
 
+def count_user_monitors(user_id: UUID) -> int:
+    user_data = database.get(user_id, {})
+    return sum(
+        len(environment.get("monitors", {}))
+        for project in user_data.get("projects", {}).values()
+        for environment in project.get("environments", {}).values()
+    )
+
+
 async def create_monitor(
     new_monitor_body: CreateMonitorRequest,
     project_id: UUID,
     environment_id: UUID,
     user_id: UUID,
 ) -> dict[str, str | Any]:
-    new_monitor: dict[str, Any] = {
-        "id": gen_id(),
-        "tag": new_monitor_body.tag,
-        "url": new_monitor_body.url,
-        "name": new_monitor_body.name,
-        "description": new_monitor_body.description or "No description provided",
-    }
+    creation_lock = _monitor_creation_locks.setdefault(user_id, asyncio.Lock())
+    async with creation_lock:
+        if count_user_monitors(user_id) >= MAX_MONITORS_PER_USER:
+            return {"error": "monitor quota exceeded"}
 
-    if user_id not in database:
-        database[user_id] = {"projects": {}}
+        new_monitor: dict[str, Any] = {
+            "id": gen_id(),
+            "tag": new_monitor_body.tag,
+            "url": new_monitor_body.url,
+            "name": new_monitor_body.name,
+            "description": new_monitor_body.description or "No description provided",
+        }
 
-    current_environment: dict[Any, Any] = await get_environments_by_project(user_id, project_id, environment_id)
+        if user_id not in database:
+            database[user_id] = {"projects": {}}
 
-    if not current_environment:
-        return {"error": "Environment not found"}
+        current_environment: dict[Any, Any] = await get_environments_by_project(user_id, project_id, environment_id)
 
-    if "monitors" not in current_environment:
-        current_environment["monitors"] = {}
+        if not current_environment:
+            return {"error": "Environment not found"}
 
-    database[user_id]["projects"][project_id]["environments"][environment_id]["monitors"][new_monitor["id"]] = new_monitor
+        if "monitors" not in current_environment:
+            current_environment["monitors"] = {}
+
+        database[user_id]["projects"][project_id]["environments"][environment_id]["monitors"][new_monitor["id"]] = new_monitor
+
     await run_status_check(user_id, project_id, environment_id, new_monitor["id"])
     return await get_monitors(user_id, project_id, environment_id, new_monitor["id"])
 
@@ -111,7 +130,6 @@ async def update_monitor_uptime(
         current_monitor["status"] = False
         current_monitor["status_history"] = []
 
-
     current_monitor["status"] = status
     status_history: dict[str, Any] = {
         "status": status,
@@ -156,8 +174,8 @@ async def run_status_check(
         return False
 
     try:
-        response = await http_client.get(url, timeout=10.0)
-        status = response.is_success
+        async with monitor_request(url) as response:
+            status = response.is_success
     except Exception:
         status = False
 

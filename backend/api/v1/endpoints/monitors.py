@@ -2,7 +2,7 @@ import json
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
 from redis.asyncio import Redis
 
@@ -90,6 +90,12 @@ async def new_monitor(
         environment_id=environment_id,
         user_id=current_user.id,
     )
+
+    if new_monitor.get("error") == "monitor quota exceeded":
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Monitor quota exceeded",
+        )
 
     redis: Redis = request.app.state.redis
 

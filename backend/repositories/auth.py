@@ -47,13 +47,14 @@ async def get_user_from_token(token: str) -> AuthorizedUser | None:
 
 async def blacklist_token(token: str) -> bool:
     auth_endpoint: str = f"{settings.auth_api_url}/api/v1/auth/logout"
-    response = await http_client.post(
-        auth_endpoint,
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    if response.status_code == 200:
-        return True
-    return False
+    try:
+        response = await http_client.post(
+            auth_endpoint,
+            headers={"token": token},
+        )
+    except Exception:
+        return False
+    return response.status_code == 200
 
 
 async def register_user(email: str, password: str) -> dict[str, Any]:

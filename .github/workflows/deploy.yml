@@ -113,8 +113,6 @@ jobs:
               image: pgvector/pgvector:pg17
               env_file:
                 - ./.env
-              ports:
-                - "${POSTGRES_PORT:-5432}:5432"
               volumes:
                 - watchtower_postgres_data:/var/lib/postgresql/data
                 - ./postgres/init:/docker-entrypoint-initdb.d:ro
@@ -128,8 +126,6 @@ jobs:
             db-cache:
               image: redis:7-alpine
               command: ["redis-server", "--save", "", "--appendonly", "no"]
-              ports:
-                - "${REDIS_PORT:-6379}:6379"
               healthcheck:
                 test: ["CMD", "redis-cli", "ping"]
                 interval: 10s

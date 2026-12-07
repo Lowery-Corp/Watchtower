@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Response, Request, Depends
+from fastapi import APIRouter, Response, Request, Depends, HTTPException, status
+from httpx import HTTPStatusError, RequestError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.config import settings
@@ -9,6 +10,7 @@ from repositories.auth import (
     register_user
 )
 from repositories.user import login
+from services.rate_limit import account_rate_key, consume_rate_limit, get_client_ip
 from schemas.user import AuthorizedUser
 from auth.dependencies import get_current_user
 
@@ -17,8 +19,36 @@ router = APIRouter(tags=["auth"])
 @router.post("/login")
 async def login_route(
     UserLogin: UserLogin,
+    request: Request,
     response: Response,
 ) -> LoginResponse | dict[str, str | bool]:
+    redis = request.app.state.redis
+    client_ip = get_client_ip(request)
+    try:
+        ip_allowed = await consume_rate_limit(
+            redis,
+            f"security:login:ip:{client_ip}",
+            limit=10,
+            window_seconds=60,
+        )
+        account_allowed = await consume_rate_limit(
+            redis,
+            f"security:login:account:{account_rate_key(UserLogin.username)}",
+            limit=10,
+            window_seconds=900,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication protection is unavailable",
+        ) from exc
+    if not ip_allowed or not account_allowed:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many login attempts",
+            headers={"Retry-After": "60"},
+        )
+
     try:
         login_data = await login(UserLogin)
 
@@ -39,9 +69,24 @@ async def login_route(
         user: LoginResponse = user_data
 
         return user
-    except Exception as e:
-        response.status_code = 401
-        return {"ok": False, "message": "Invalid username or password"}
+    except HTTPStatusError as exc:
+        if exc.response.status_code == 401:
+            response.status_code = status.HTTP_401_UNAUTHORIZED
+            return {"ok": False, "message": "Invalid username or password"}
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Authentication service returned an invalid response",
+        ) from exc
+    except RequestError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication service is unavailable",
+        ) from exc
+    except (AssertionError, AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Authentication service returned an invalid response",
+        ) from exc
 
 
 @router.get("/me")
@@ -53,19 +98,22 @@ async def read_me_route(
 
 @router.post("/logout")
 async def logout_route(response: Response, request: Request) -> dict[str, bool]:
-    token = request.cookies.get("access_token")
+    token = request.cookies.get(settings.cookie_key)
 
-    if token:
-        # decode token, get jti, store in blacklist table/cache
-        blacklist_status = await blacklist_token(token)
-        print("Blacklist status:", blacklist_status)
-
-        response.delete_cookie(
-            key="access_token",
-            path="/",
+    if token and not await blacklist_token(token):
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Authentication service could not revoke the session",
         )
-        return {"ok": True}
-    return {"ok": False}
+
+    response.delete_cookie(
+        key=settings.cookie_key,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
+    return {"ok": True}
 
 
 @router.post("/register")

@@ -16,7 +16,6 @@ from tasks.tasks import site_check, cleanup_status_history
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await redis_manager.connect()
-    await redis_manager.flushdb()
 
     redis = redis_manager.get_client()
     app.state.redis = redis
