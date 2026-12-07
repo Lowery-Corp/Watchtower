@@ -17,8 +17,8 @@ async def get_projects(
         project: dict[str, Any] = user_projects["projects"].get(project_id, {})
         return project
     elif not project_id:
-        user_projects: dict[str, Any] = database.get(user_id, {"projects": {}})
-        return user_projects
+        user_data: dict[str, Any] = database.get(user_id, {"projects": {}})
+        return {"projects": user_data.get("projects", {})}
 
 
 async def create_project(

@@ -6,6 +6,8 @@ from api.v1.endpoints import (
     projects,
     environments,
     monitors,
+    api_keys,
+    agent,
 )
 
 api_router = APIRouter()
@@ -17,3 +19,5 @@ api_router.include_router(health.router, prefix="/health", tags=["health"])
 api_router.include_router(projects.router, prefix="/projects", tags=["Projects"])
 api_router.include_router(environments.router, prefix="/projects", tags=["Environments"])
 api_router.include_router(monitors.router, prefix="/projects", tags=["Monitors"])
+api_router.include_router(api_keys.router, prefix="/api-keys", tags=["API keys"])
+api_router.include_router(agent.router, prefix="/agent", tags=["Agent API"])

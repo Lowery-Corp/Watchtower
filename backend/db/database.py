@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
@@ -33,7 +34,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "scrappy-api",
-                                "url": "https://scrapyard.johnmgrubbs.io",
+                                "url": "https://scrapyard.johnmgrubbs.io/docs",
                             },
                             UUID("c097ae5c-0bff-4b7d-8396-be8d4607808a"): {
                                 "id": UUID("c097ae5c-0bff-4b7d-8396-be8d4607808a"),
@@ -61,7 +62,7 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Scrappy API",
                                 "description": "monitor_description",
                                 "tag": "dev-scrappy-api",
-                                "url": "https://dscrapyard.johnmgrubbs.io",
+                                "url": "https://dscrapyard.johnmgrubbs.io/docs",
                             },
                         },
                     },
@@ -89,7 +90,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "vaults-api",
-                                "url": "https://auth.johnmgrubbs.io",
+                                "url": "https://auth.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -110,7 +111,7 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Backend",
                                 "description": "monitor_description",
                                 "tag": "dev-vaults-api",
-                                "url": "https://dauth.johnmgrubbs.io",
+                                "url": "https://dauth.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -174,7 +175,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "watchtower-api",
-                                "url": "https://wt-backend.johnmgrubbs.io",
+                                "url": "https://wt-backend.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -195,7 +196,7 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Backend",
                                 "description": "monitor_description",
                                 "tag": "dev-watchtower-api",
-                                "url": "https://dwt-backend.johnmgrubbs.io",
+                                "url": "https://dwt-backend.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -234,7 +235,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "scrappy-api",
-                                "url": "https://scrapyard.johnmgrubbs.io",
+                                "url": "https://scrapyard.johnmgrubbs.io/docs",
                             },
                             UUID("c097ae5c-0bff-4b7d-8396-be8d4607808a"): {
                                 "id": UUID("c097ae5c-0bff-4b7d-8396-be8d4607808a"),
@@ -262,7 +263,7 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Scrappy API",
                                 "description": "monitor_description",
                                 "tag": "dev-scrappy-api",
-                                "url": "https://dscrapyard.johnmgrubbs.io",
+                                "url": "https://dscrapyard.johnmgrubbs.io/docs",
                             },
                         },
                     },
@@ -290,7 +291,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "vaults-api",
-                                "url": "https://auth.johnmgrubbs.io",
+                                "url": "https://auth.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -311,7 +312,7 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Backend",
                                 "description": "monitor_description",
                                 "tag": "dev-vaults-api",
-                                "url": "https://dauth.johnmgrubbs.io",
+                                "url": "https://dauth.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -375,7 +376,7 @@ database: dict[UUID, Any] = {
                                 "name": "Backend",
                                 "description": "monitor_description",
                                 "tag": "watchtower-api",
-                                "url": "https://wt-backend.johnmgrubbs.io",
+                                "url": "https://wt-backend.johnmgrubbs.io/docs",
                             },
                         }
                     },
@@ -396,12 +397,34 @@ database: dict[UUID, Any] = {
                                 "name": "Dev Backend",
                                 "description": "monitor_description",
                                 "tag": "dev-watchtower-api",
-                                "url": "https://dwt-backend.johnmgrubbs.io",
+                                "url": "https://dwt-backend.johnmgrubbs.io/docs",
                             },
                         }
                     },
                 }
             },
         }
+    }
+}
+
+# Development-only API key defaults. These are reset from this block on reload.
+_DEFAULT_API_KEY = "wtk_v1_default_2e5ab28a4ddf48a1ad0aace98ef64832c108f550643"
+_DEFAULT_API_KEY_ID = UUID("a8a5c4b7-8d38-4b7c-9e8f-0b0e4b6d1a21")
+_DEFAULT_USER_ID = UUID("2e5ab28a-4ddf-48a1-ad0a-ace98ef64832")
+
+database[_DEFAULT_USER_ID]["api_keys"] = {
+    _DEFAULT_API_KEY_ID: {
+        "id": _DEFAULT_API_KEY_ID,
+        "user_id": _DEFAULT_USER_ID,
+        "name": "default-agent",
+        "key_prefix": "default",
+        "key_digest": __import__("hashlib").sha256(
+            b"watchtower-api-key:v1\x00" + _DEFAULT_API_KEY.encode("utf-8")
+        ).digest(),
+        "key": _DEFAULT_API_KEY,
+        "created_at": datetime(2026, 12, 7, tzinfo=timezone.utc),
+        "expires_at": None,
+        "last_used_at": None,
+        "revoked_at": None,
     }
 }
