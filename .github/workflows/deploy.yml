@@ -101,6 +101,8 @@ jobs:
               image: "${WATCHTOWER_BACKEND_IMAGE:?WATCHTOWER_BACKEND_IMAGE is required}"
               env_file:
                 - ./backend/.env
+              environment:
+                AUTH_API_URL: http://100.97.236.10:8002
               ports:
                 - "${BACKEND_PORT:-8000}:8000"
               depends_on:
