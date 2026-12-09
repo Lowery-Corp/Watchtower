@@ -10,6 +10,7 @@ import "./styles/projects.css";
 import "./styles/environments.css";
 import "./styles/tables.css";
 import "./styles/monitors.css";
+import "./signal-room.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

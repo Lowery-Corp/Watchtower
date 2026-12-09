@@ -53,3 +53,41 @@ body { background: #0b111a; } button, input { font: inherit; }
 .dashboard nav button:hover, .dashboard nav button.active { color: #e8f0fc; background: #1c2b40; }
 .overview-details { margin-top: 48px; }
 @media (max-width:700px) { .dashboard nav { margin: 0 auto 0 14px; }.dashboard nav button { padding: 7px 6px; }.overview-details { margin-top: 28px; } }
+
+/* Signal Room design tokens */
+:root {
+  --canvas: #0a0f16;
+  --canvas-raised: #101824;
+  --surface: #141e2a;
+  --surface-inset: #0f1823;
+  --surface-hover: #1a2a3c;
+  --ink: #f1f5fb;
+  --ink-soft: #c4d0df;
+  --ink-muted: #8292a7;
+  --ink-faint: #5c6d82;
+  --accent: #65a7ff;
+  --accent-strong: #2f7be8;
+  --status-good: #58d29b;
+  --status-warning: #e7b65d;
+  --status-bad: #f47783;
+  --status-pending: #8ca0ba;
+  --line: #26384d;
+  --line-strong: #3b5675;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-panel: 0 22px 70px rgba(0, 0, 0, .24);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+html { background: var(--canvas); }
+body { color: var(--ink); background: var(--canvas); }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button, a { transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), opacity 160ms var(--ease-out); }
+button:active, .button:active, .primary:active, .refresh:active { transform: scale(.975); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { color: #06111f; background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
