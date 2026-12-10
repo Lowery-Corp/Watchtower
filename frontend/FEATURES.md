@@ -46,3 +46,10 @@
 - Project responses may wrap records under `projects`, `items`, `results`, or `data`; the frontend also accepts direct arrays, keyed objects, and individual project objects.
 
 - Replaced the authenticated dashboard header/footer chrome with an immersive holo command bar. Core, Projects, Health, and Disconnect controls now live inside the Signal Room shell; project and health destinations continue opening as persistent holo route panels. Added `src/components/overview/HoloGlobalNav.jsx` and retained History API navigation plus cookie-authenticated behavior.
+
+- Removed the frontend health workspace and health navigation. Backend health endpoints remain available for infrastructure checks, but the browser app is now centered on the Core and Project Control holo panels.
+- Core project satellites now open a project control route containing a focused uptime pivot plus project edit, environment CRUD, monitor CRUD, and monitor refresh controls.
+
+- Project satellite panels are responsive and transient: they close after 1.8 seconds without pointer/focus interaction, while re-entry keeps them open; clicking the active satellite or rail item, the panel header, the close button, or Escape closes the panel.
+
+- The command-deck greeting panel was replaced by a transient AI-core welcome bubble that appears when the overview mounts, points toward the core, and expires after 4.2 seconds.\n

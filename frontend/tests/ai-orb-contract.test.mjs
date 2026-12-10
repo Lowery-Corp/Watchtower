@@ -30,7 +30,7 @@ test("the app is wired for an orb-backed persistent Holo workspace", async () =>
   const component = await readFile(componentPath, "utf8");
   const overview = await readFile(overviewPath, "utf8");
   const app = await readFile(appPath, "utf8");
-  for (const marker of ["orb", "satellite", "project-rail", "project-panel"]) assert.ok(component.includes(marker), `missing ${marker}`);
+  for (const marker of ["orb", "satellite", "project-rail", "ProjectPivotPanel"]) assert.ok(component.includes(marker), `missing ${marker}`);
   for (const marker of ["holo-workspace", "holo-summary", "holo-tabs"]) assert.ok(overview.includes(marker), `missing ${marker}`);
   for (const marker of ["holo-app-shell", "holo-route-panel", "OverviewPage user={user}"]) assert.ok(app.includes(marker), `missing ${marker}`);
   assert.ok(!component.includes("OpenStreetMapImageryProvider"));

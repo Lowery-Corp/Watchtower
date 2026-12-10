@@ -79,7 +79,7 @@ frontend/
 ├── src/
 │   ├── main.jsx             # React bootstrap and stylesheet imports
 │   ├── App.jsx              # Session restoration, navigation, composition
-│   ├── pages/               # Auth, overview, projects, environments, monitors, health screens
+│   ├── pages/               # Auth, overview, projects, environments, and monitors
 │   ├── layouts/             # Authenticated dashboard and auth page shells
 │   ├── components/           # Feature UI: auth, projects, environments, monitors, health, overview
 │   ├── hooks/               # Reusable data loading/polling behavior
@@ -90,7 +90,7 @@ frontend/
 └── tests/                   # Node contract tests for visual/UI behavior
 ```
 
-Browser routes use the History API: `/`, `/projects`, `/projects/:project_id`, `/projects/:project_id/environments/:environment_id`, `/projects/:project_id/environments/:environment_id/monitors/:monitor_id`, and `/health`. Keep browser API calls in `src/services/`, and include credentials for cookie-authenticated requests.
+Browser routes use the History API: `/`, `/projects`, `/projects/:project_id`, `/projects/:project_id/environments/:environment_id`, `/projects/:project_id/environments/:environment_id/monitors/:monitor_id`. Keep browser API calls in `src/services/`, and include credentials for cookie-authenticated requests.
 
 ## Documentation and tests
 

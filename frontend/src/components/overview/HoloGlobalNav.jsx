@@ -2,7 +2,6 @@ export default function HoloGlobalNav({ page, user, onNavigate, onLogout }) {
   const items = [
     ["overview", "CORE", "⌂"],
     ["projects", "PROJECTS", "◈"],
-    ["health", "HEALTH", "◌"],
   ];
 
   return <div className="holo-global-nav holo-hud-panel" role="navigation" aria-label="Watchtower command navigation">
