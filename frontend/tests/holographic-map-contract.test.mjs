@@ -12,11 +12,10 @@ test("project system map exposes 2D Holo navigation contract", async () => {
   for (const marker of ["ProjectSystemMap", "projects", "onNavigate", "data-project-id", "data-status", "ProjectPivotPanel", "holo-core", "canvas"]) assert.ok(source.includes(marker), `missing ${marker}`);
 });
 
-test("overview mounts the Holo core before the detailed uptime pivot", async () => {
+test("overview mounts the Holo core as the primary systems view", async () => {
   const source = await readFile(overviewPath, "utf8");
   assert.ok(source.includes("<ProjectSystemMap"));
-  assert.ok(source.includes("<UptimePivot"));
-  assert.ok(source.indexOf("<ProjectSystemMap") < source.indexOf("<UptimePivot"));
+  assert.ok(source.includes("systems-map-panel"));
   assert.ok(source.includes("onNavigate={onNavigate}"));
 });
 
@@ -27,7 +26,7 @@ test("Holo styling defines core depth and alert surfaces", async () => {
 
 test("overview preserves operational fallback and navigation states", async () => {
   const source = await readFile(overviewPath, "utf8");
-  for (const marker of ["useUptimePivot", "holo-error", "Try again", "holo-empty", "<ProjectSystemMap", "<UptimePivot", "onNavigate={onNavigate}"]) assert.ok(source.includes(marker), `missing ${marker}`);
+  for (const marker of ["useUptimePivot", "holo-error", "Try again", "holo-empty", "<ProjectSystemMap", "onNavigate={onNavigate}"]) assert.ok(source.includes(marker), `missing ${marker}`);
   const map = await readFile(componentPath, "utf8");
   assert.ok(map.includes("aria-live=\"polite\""));
   assert.ok(map.includes("ProjectPivotPanel"));

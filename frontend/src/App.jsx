@@ -3,7 +3,6 @@ import AuthPage from "./pages/AuthPage";
 import OverviewPage from "./pages/OverviewPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import DashboardLayout from "./layouts/DashboardLayout";
-import HoloGlobalNav from "./components/overview/HoloGlobalNav";
 import { getCurrentUser, logout } from "./services/auth";
 
 function parseRoute(pathname) {
@@ -50,8 +49,7 @@ export default function App() {
 
   return <DashboardLayout>
     <div className={`holo-app-shell${route.page === "overview" ? "" : " holo-app-shell--panel-open"}`}>
-      <HoloGlobalNav page={route.page} user={user} onNavigate={navigate} onLogout={signOut} />
-      <OverviewPage user={user} onNavigate={navigate} />
+      <OverviewPage user={user} onNavigate={navigate} onLogout={signOut} />
       {route.page === "projects" && <section className="holo-route-panel holo-hud-panel" aria-label="Project control panel">
         <button className="holo-route-panel__close" type="button" onClick={() => navigate("overview")}>RETURN TO CORE ×</button>
         <ProjectsPage projectId={route.projectId} environmentId={route.environmentId} monitorId={route.monitorId} onNavigate={navigate} />

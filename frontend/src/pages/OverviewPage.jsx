@@ -1,16 +1,19 @@
-import { useState } from "react";
 import ProjectSystemMap from "../components/overview/ProjectSystemMap";
-import UptimePivot from "../components/uptime/UptimePivot";
 import { useUptimePivot } from "../hooks/useUptimePivot";
 
-export default function OverviewPage({ user, onNavigate }) {
-  const [activeOverviewTab, setActiveOverviewTab] = useState("systems-map");
-  const { projects, summary, loading, error, refreshingMonitors, refresh, refreshMonitor } = useUptimePivot();
+export default function OverviewPage({ user, onNavigate, onLogout }) {
+  const { projects, summary, loading, error, refresh } = useUptimePivot();
   const username = user?.username?.split("@")[0];
 
   return (
-    // This element must fill the entire viewport, so that the backdrop covers the whole page and the tab panels can be positioned absolutely within it.
+    // The workspace owns the persistent Holo command surface and its overlay panels.
     <div className="content overview-page holo-workspace holo-hud-panel" role="region" aria-label="Fleet overview">
+      <div className="holo-command-identity" aria-label="Watchtower command identity">
+        <button className="holo-command-identity__brand" type="button" onClick={() => onNavigate("overview")} aria-label="Open Watchtower overview">
+          <span className="holo-command-identity__mark" aria-hidden="true">◈</span>
+          <span className="holo-command-identity__wordmark"><strong>WATCHTOWER</strong><small>SIGNAL ROOM / ONLINE</small></span>
+        </button>
+      </div>
       <div className="holo-workspace__backdrop" aria-hidden="true" />
       <div className="holo-summary holo-hud-panel" aria-label="Fleet summary">
         <span>
@@ -29,35 +32,17 @@ export default function OverviewPage({ user, onNavigate }) {
           <strong>{summary.uptime === null ? "—" : `${summary.uptime.toFixed(2)}%`}</strong>
           <small>RECORDED UPTIME</small>
         </span>
-        <button className="refresh" onClick={refresh} disabled={loading}>
-          ↻ {loading ? "Loading…" : "Refresh"}
-        </button>
+        <div className="holo-summary__controls">
+          <span className="holo-summary__user" title={user?.username}>{user?.username}</span>
+          <button className="refresh" onClick={refresh} disabled={loading}>
+            ↻ {loading ? "Loading…" : "Refresh"}
+          </button>
+          <button className="holo-summary__logout" type="button" onClick={onLogout}>DISCONNECT</button>
+        </div>
       </div>
-      <nav className="holo-tabs holo-hud-panel" role="tablist" aria-label="Holo workspace panels">
-        <button
-          id="systems-map-tab"
-          type="button"
-          role="tab"
-          aria-selected={activeOverviewTab === "systems-map"}
-          aria-controls="systems-map-panel"
-          onClick={() => setActiveOverviewTab("systems-map")}
-        >
-          GLOBE VIEW <span>◉</span>
-        </button>
-        <button
-          id="uptime-pivot-tab"
-          type="button"
-          role="tab"
-          aria-selected={activeOverviewTab === "uptime-pivot"}
-          aria-controls="uptime-pivot-panel"
-          onClick={() => setActiveOverviewTab("uptime-pivot")}
-        >
-          UPTIME PIVOT <span>▦</span>
-        </button>
-      </nav>
       {error && (
         <div className="holo-error holo-hud-panel" role="alert">
-          <strong>We couldn’t load the uptime pivot.</strong>
+          <strong>We couldn’t load the overview data.</strong>
           <span>{error}</span>
           <button onClick={refresh}>Try again</button>
         </div>
@@ -79,27 +64,10 @@ export default function OverviewPage({ user, onNavigate }) {
           <section
             id="systems-map-panel"
             className="holo-panel-layer"
-            role="tabpanel"
-            aria-labelledby="systems-map-tab"
-            hidden={activeOverviewTab !== "systems-map"}
+            role="region"
+            aria-label="Systems map"
           >
             <ProjectSystemMap projects={projects} onNavigate={onNavigate} welcomeName={username} onDataChanged={refresh} />
-          </section>
-          <section
-            id="uptime-pivot-panel"
-            className="holo-pivot-layer holo-hud-panel"
-            role="tabpanel"
-            aria-labelledby="uptime-pivot-tab"
-            hidden={activeOverviewTab !== "uptime-pivot"}
-          >
-            <div className="uptime-overview-heading">
-              <div>
-                <p className="eyebrow">UPTIME PIVOT / ANALYST PANEL</p>
-                <h2>Projects, environments, and monitors</h2>
-                <p>Monitor health rolls up through every level of your Watchtower hierarchy.</p>
-              </div>
-            </div>
-            <UptimePivot projects={projects} onRefreshMonitor={refreshMonitor} refreshingMonitors={refreshingMonitors} />
           </section>
         </>
       )}

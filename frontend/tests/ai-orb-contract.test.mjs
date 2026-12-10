@@ -31,7 +31,19 @@ test("the app is wired for an orb-backed persistent Holo workspace", async () =>
   const overview = await readFile(overviewPath, "utf8");
   const app = await readFile(appPath, "utf8");
   for (const marker of ["orb", "satellite", "project-rail", "ProjectPivotPanel"]) assert.ok(component.includes(marker), `missing ${marker}`);
-  for (const marker of ["holo-workspace", "holo-summary", "holo-tabs"]) assert.ok(overview.includes(marker), `missing ${marker}`);
+  for (const marker of ["holo-workspace", "holo-summary", "systems-map-panel"]) assert.ok(overview.includes(marker), `missing ${marker}`);
   for (const marker of ["holo-app-shell", "holo-route-panel", "OverviewPage user={user}"]) assert.ok(app.includes(marker), `missing ${marker}`);
   assert.ok(!component.includes("OpenStreetMapImageryProvider"));
+});
+
+
+test("Overview owns the visible Holo identity overlay and session controls", async () => {
+  const component = await readFile(componentPath, "utf8");
+  const overview = await readFile(overviewPath, "utf8");
+  const app = await readFile(appPath, "utf8");
+  for (const marker of ["holo-command-identity", "holo-summary__controls", "DISCONNECT", "onLogout"]) assert.ok(overview.includes(marker), `missing ${marker}`);
+  assert.equal(component.includes("holo-command__identity"), false);
+  assert.ok(app.includes("<OverviewPage user={user} onNavigate={navigate} onLogout={signOut} />"));
+  assert.equal(app.includes("HoloGlobalNav"), false);
+  assert.equal(overview.includes("<header"), false);
 });
