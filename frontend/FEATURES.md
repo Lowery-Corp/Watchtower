@@ -44,3 +44,5 @@
 - The API sets/reads the authenticated session through cookies.
 - Health endpoints return JSON objects; the UI renders the optional `message` field and safely handles other response shapes.
 - Project responses may wrap records under `projects`, `items`, `results`, or `data`; the frontend also accepts direct arrays, keyed objects, and individual project objects.
+
+- Replaced the authenticated dashboard header/footer chrome with an immersive holo command bar. Core, Projects, Health, and Disconnect controls now live inside the Signal Room shell; project and health destinations continue opening as persistent holo route panels. Added `src/components/overview/HoloGlobalNav.jsx` and retained History API navigation plus cookie-authenticated behavior.

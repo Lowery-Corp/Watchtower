@@ -236,3 +236,324 @@
 .project-panel { position: absolute; right: 24px; bottom: 22px; z-index: 16; width: min(330px, calc(100vw - 48px)); padding: 16px; }.project-panel__eyebrow { color: var(--accent); font: 10px monospace; letter-spacing: .12em; }.project-panel h3 { margin: 7px 0 4px; color: white; font-size: 20px; }.project-panel p { margin: 0; color: var(--ink-muted); font: 11px monospace; }.project-panel__alert { margin-top: 12px; color: var(--status-bad); font: 11px monospace; }.project-panel__actions { display: flex; gap: 7px; margin-top: 15px; }.project-panel__actions button { min-height: 34px; border: 1px solid rgba(91, 166, 231, .42); border-radius: 5px; padding: 7px 9px; color: var(--ink-soft); background: rgba(9, 31, 50, .8); font: 10px monospace; }.project-panel__actions button:first-child { color: white; border-color: var(--accent); }
 .holo-app-shell { position: relative; min-height: calc(100dvh - 62px); overflow: hidden; }.holo-app-shell--panel-open .holo-workspace { filter: brightness(.58) saturate(.78); }.holo-route-panel { position: fixed; inset: 74px 24px 24px; z-index: 60; overflow: auto; padding: 24px; border: 1px solid rgba(111, 201, 255, .56); border-radius: 10px; background: rgba(4, 15, 28, .9); }.holo-route-panel__close { position: sticky; top: 0; z-index: 4; display: block; margin: 0 0 12px auto; min-height: 34px; border: 1px solid rgba(91, 166, 231, .46); border-radius: 5px; padding: 7px 10px; color: var(--ink-soft); background: rgba(3, 13, 25, .88); font: 10px monospace; }.holo-route-panel .content { width: min(100%, 1280px); margin: 0 auto; padding: 0; }
 @media (max-width: 700px) { .holo-workspace, .holo-app-shell { min-height: calc(100dvh - 54px); }.holo-greeting { top: 12px; left: 12px; width: calc(100vw - 24px); padding: 11px 12px; }.holo-greeting h1 { font-size: 1.12rem; }.holo-summary { top: 110px; right: 12px; left: 12px; justify-content: space-between; gap: 6px; padding: 8px; }.holo-summary strong { font-size: 14px; }.holo-summary small { font-size: 7px; }.holo-tabs { top: 165px; width: calc(100vw - 24px); }.holo-tabs button { min-width: 0; flex: 1; font-size: 9px; }.project-rail { top: auto; right: 12px; bottom: 70px; left: 12px; width: auto; max-height: 112px; }.project-rail__list { display: flex; overflow-x: auto; }.project-rail__item { flex: 0 0 170px; }.project-panel { right: 12px; bottom: 194px; left: 12px; width: auto; }.holo-pivot-layer { inset: 218px 12px 12px; padding: 14px; }.holo-route-panel { inset: 62px 10px 10px; padding: 13px; } }
+
+
+/* Panel polish: shared shell, readable hierarchy, and stable mobile layout */
+.holo-route-panel,
+.holo-pivot-layer {
+  box-sizing: border-box;
+  scrollbar-gutter: stable;
+}
+
+.holo-route-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1440px, calc(100vw - 48px));
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(18px, 2.6vw, 34px);
+  border-radius: 16px;
+}
+
+.holo-route-panel__close {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin: -4px -4px 22px auto;
+  padding: 8px 11px;
+  letter-spacing: .1em;
+  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.holo-route-panel__close:hover,
+.holo-route-panel__close:focus-visible {
+  background: rgba(31, 89, 135, .42);
+  transform: translateY(-1px);
+}
+
+.holo-route-panel > .content {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 0 0 28px;
+}
+
+.holo-route-panel .content > .heading,
+.holo-route-panel .content > .resource-detail-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 26px;
+  padding: 0 0 22px;
+  border-bottom: 1px solid rgba(91, 166, 231, .22);
+}
+.holo-route-panel .heading h1,
+.holo-route-panel .resource-detail-heading h1 {
+  max-width: 760px;
+  margin: 5px 0 7px;
+  font-size: clamp(1.55rem, 3vw, 2.4rem);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+.holo-route-panel .heading .muted,
+.holo-route-panel .resource-detail-heading .muted {
+  max-width: 660px;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.holo-route-panel .projects-toolbar,
+.holo-route-panel .environment-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+}
+.holo-route-panel .projects-toolbar > *,
+.holo-route-panel .environment-summary > * { min-width: 0; }
+
+.holo-route-panel .resource-table-wrap,
+.holo-route-panel .uptime-pivot-wrap {
+  overflow: auto;
+  border: 1px solid rgba(91, 166, 231, .3);
+  border-radius: 12px;
+  background: rgba(6, 16, 28, .74);
+  box-shadow: 0 14px 42px rgba(0, 0, 0, .2);
+}
+.holo-route-panel .resource-table,
+.holo-route-panel .uptime-pivot-table {
+  min-width: 860px;
+}
+.holo-route-panel .resource-table thead th,
+.holo-route-panel .uptime-pivot-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: 12px;
+  background: #13263a;
+  box-shadow: 0 1px rgba(181, 226, 255, .08);
+}
+.holo-route-panel .resource-table td,
+.holo-route-panel .resource-table th,
+.holo-route-panel .uptime-pivot-table td,
+.holo-route-panel .uptime-pivot-table th {
+  padding-block: 14px;
+}
+.holo-route-panel .resource-table tbody tr:last-child > *,
+.holo-route-panel .uptime-pivot-table tbody tr:last-child > * { border-bottom: 0; }
+
+.holo-route-panel .table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 210px;
+}
+.holo-route-panel .table-actions > * { min-height: 32px; }
+.holo-route-panel .resource-description,
+.holo-route-panel .monitor-description {
+  max-width: 300px;
+  line-height: 1.45;
+}
+.holo-route-panel .resource-id {
+  display: block;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.holo-pivot-layer {
+  inset: 148px 24px 24px;
+  width: min(1440px, calc(100vw - 48px));
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(18px, 2.6vw, 32px);
+  border: 1px solid rgba(111, 201, 255, .48);
+  border-radius: 16px;
+  background: rgba(4, 15, 28, .9);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, .5), inset 0 1px rgba(186, 232, 255, .1);
+}
+.holo-pivot-layer .uptime-overview-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(91, 166, 231, .22);
+}
+.holo-pivot-layer .uptime-overview-heading h2 { margin: 5px 0 6px; }
+.holo-pivot-layer .uptime-overview-heading p:last-child { max-width: 680px; line-height: 1.5; }
+
+.holo-summary {
+  min-width: min(430px, calc(100vw - 48px));
+  border-radius: 12px;
+}
+.holo-summary .refresh { align-self: center; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .holo-route-panel .content > .heading,
+  .holo-route-panel .content > .resource-detail-heading,
+  .holo-pivot-layer .uptime-overview-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .holo-summary { min-width: 0; }
+}
+
+@media (max-width: 700px) {
+  .holo-route-panel {
+    inset: 62px 10px 10px;
+    width: auto;
+    padding: 14px;
+    border-radius: 13px;
+  }
+  .holo-route-panel__close { margin: -2px -2px 16px auto; }
+  .holo-route-panel > .content { padding-bottom: 18px; }
+  .holo-route-panel .content > .heading,
+  .holo-route-panel .content > .resource-detail-heading { gap: 14px; margin-bottom: 18px; padding-bottom: 16px; }
+  .holo-route-panel .heading h1,
+  .holo-route-panel .resource-detail-heading h1 { font-size: 1.55rem; }
+  .holo-route-panel .projects-toolbar,
+  .holo-route-panel .environment-summary { align-items: stretch; flex-direction: column; padding: 12px; }
+  .holo-route-panel .projects-toolbar > *,
+  .holo-route-panel .environment-summary > * { width: 100%; }
+  .holo-route-panel .table-actions { justify-content: flex-start; min-width: 0; }
+  .holo-pivot-layer {
+    inset: 218px 12px 12px;
+    width: auto;
+    padding: 16px 12px;
+    border-radius: 13px;
+  }
+  .holo-pivot-layer .uptime-overview-heading { gap: 10px; margin-bottom: 16px; padding-bottom: 14px; }
+  .holo-pivot-layer .uptime-pivot-table { min-width: 820px; }
+}
+
+
+/* Panel overlap fix: dashboard chrome rules must not style the greeting panel as a nav header */
+.dashboard .holo-greeting {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  display: block;
+  align-items: initial;
+  justify-content: initial;
+  width: min(390px, calc(100vw - 48px));
+  height: auto;
+  min-height: 0;
+  padding: 16px 18px;
+  border: 1px solid rgba(91, 166, 231, .42);
+  border-bottom-color: rgba(91, 166, 231, .42);
+  background: rgba(3, 13, 25, .82);
+  backdrop-filter: blur(14px);
+}
+.dashboard .holo-greeting h1 { margin: 5px 0 4px; }
+.dashboard .holo-greeting p:not(.eyebrow) { margin: 0 0 12px; }
+.dashboard .holo-greeting .refresh { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 36px; }
+
+/* Give the top command-deck panels a deliberate stack before mobile width */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .dashboard .holo-greeting { top: 18px; left: 20px; width: min(360px, calc(100vw - 40px)); }
+  .holo-summary { top: 18px; right: 20px; left: auto; min-width: 360px; max-width: calc(100vw - 420px); gap: 10px; }
+  .holo-tabs { top: 126px; }
+  .holo-pivot-layer { inset: 172px 20px 20px; }
+}
+
+@media (max-width: 700px) {
+  .dashboard .holo-greeting { top: 12px; left: 12px; width: calc(100vw - 24px); padding: 12px 13px; }
+  .dashboard .holo-greeting h1 { font-size: 1.12rem; }
+  .dashboard .holo-greeting .refresh { min-height: 34px; }
+  .holo-summary { top: 172px; right: 12px; left: 12px; min-width: 0; }
+  .holo-tabs { top: 232px; }
+  .holo-pivot-layer { inset: 282px 12px 12px; }
+}
+
+
+/* Iron Man command bar: the app chrome lives inside the holo scene */
+.dashboard--holo { min-height: 100dvh; background: #02060d; }
+.dashboard--holo > footer { display: none; }
+.holo-global-nav {
+  position: absolute;
+  top: 14px;
+  right: clamp(14px, 3vw, 42px);
+  left: clamp(14px, 3vw, 42px);
+  z-index: 90;
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) auto minmax(210px, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+  padding: 8px 11px;
+  border-color: rgba(111, 201, 255, .52);
+  background: rgba(3, 13, 25, .78);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .34), inset 0 1px rgba(181, 231, 255, .12);
+}
+.holo-global-nav__brand,
+.holo-global-nav__item,
+.holo-global-nav__logout {
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+  background: transparent;
+  font: 10px monospace;
+  letter-spacing: .1em;
+}
+.holo-global-nav__brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; padding: 3px 7px; text-align: left; }
+.holo-global-nav__brand:hover, .holo-global-nav__brand:focus-visible { color: white; }
+.holo-global-nav__brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(113, 221, 255, .7); border-radius: 50%; color: var(--accent); box-shadow: 0 0 16px rgba(0, 243, 255, .3); font-size: 17px; }
+.holo-global-nav__brand strong, .holo-global-nav__brand small { display: block; }
+.holo-global-nav__brand strong { color: white; font-size: 11px; letter-spacing: .18em; }
+.holo-global-nav__brand small { margin-top: 3px; color: var(--ink-muted); font-size: 8px; letter-spacing: .08em; }
+.holo-global-nav__links { display: flex; justify-content: center; gap: 4px; padding: 4px; border: 1px solid rgba(91, 166, 231, .2); border-radius: 7px; background: rgba(5, 22, 37, .65); }
+.holo-global-nav__item { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 6px 12px; border-radius: 4px; }
+.holo-global-nav__item > span { color: var(--accent); font-size: 14px; }
+.holo-global-nav__item:hover, .holo-global-nav__item:focus-visible { border-color: rgba(91, 196, 255, .42); color: white; background: rgba(35, 99, 148, .35); }
+.holo-global-nav__item[aria-current="page"] { border-color: rgba(91, 196, 255, .55); color: white; background: linear-gradient(180deg, rgba(39, 113, 167, .6), rgba(15, 50, 79, .5)); box-shadow: inset 0 1px rgba(208, 247, 255, .12), 0 0 14px rgba(0, 243, 255, .1); }
+.holo-global-nav__account { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
+.holo-global-nav__user { max-width: 180px; overflow: hidden; color: var(--ink-muted); text-overflow: ellipsis; white-space: nowrap; }
+.holo-global-nav__logout { min-height: 32px; padding: 6px 9px; border-color: rgba(91, 166, 231, .32); border-radius: 4px; color: var(--ink-muted); }
+.holo-global-nav__logout:hover, .holo-global-nav__logout:focus-visible { border-color: var(--status-bad); color: var(--status-bad); background: rgba(244, 119, 131, .1); }
+
+.holo-app-shell { min-height: 100dvh; }
+.holo-workspace { min-height: 100dvh; padding-top: 1px; }
+.dashboard--holo .holo-greeting { top: 100px; }
+.dashboard--holo .holo-summary { top: 100px; }
+.dashboard--holo .holo-tabs { top: 192px; }
+.dashboard--holo .holo-pivot-layer { inset: 232px 24px 24px; }
+.dashboard--holo .holo-route-panel { inset: 88px 24px 24px; }
+.dashboard--holo .holo-command__title { top: 236px; }
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .dashboard--holo .holo-greeting { top: 94px; }
+  .dashboard--holo .holo-summary { top: 94px; }
+  .dashboard--holo .holo-tabs { top: 202px; }
+  .dashboard--holo .holo-pivot-layer { inset: 244px 20px 20px; }
+  .dashboard--holo .holo-command__title { top: 270px; }
+  .dashboard--holo .holo-route-panel { inset: 88px 20px 20px; }
+}
+
+@media (max-width: 700px) {
+  .holo-global-nav { top: 10px; right: 10px; left: 10px; grid-template-columns: 1fr auto; gap: 8px; min-height: 52px; padding: 6px 8px; }
+  .holo-global-nav__brand { gap: 7px; padding-inline: 2px; }
+  .holo-global-nav__brand-mark { width: 29px; height: 29px; font-size: 14px; }
+  .holo-global-nav__brand strong { font-size: 9px; }
+  .holo-global-nav__brand small { font-size: 7px; }
+  .holo-global-nav__links { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .holo-global-nav__item { flex: 1; justify-content: center; min-height: 34px; padding-inline: 6px; font-size: 9px; }
+  .holo-global-nav__account { grid-column: 2; grid-row: 1; }
+  .holo-global-nav__user { display: none; }
+  .holo-global-nav__logout { min-height: 29px; padding: 5px 7px; font-size: 8px; }
+  .dashboard--holo .holo-greeting { top: 132px; }
+  .dashboard--holo .holo-summary { top: 292px; }
+  .dashboard--holo .holo-tabs { top: 370px; }
+  .dashboard--holo .holo-pivot-layer { inset: 420px 12px 12px; }
+  .dashboard--holo .holo-command__title { top: 455px; }
+  .dashboard--holo .holo-route-panel { inset: 116px 10px 10px; }
+}
