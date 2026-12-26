@@ -12,7 +12,8 @@ export default function AuthForm({ onLogin }) {
     setBusy(true);
     setError("");
     try {
-      await (isRegistering ? register(form) : login(form));
+      if (isRegistering) await register(form);
+      await login(form);
       onLogin(await getCurrentUser());
     } catch (err) {
       setError(err.message);
@@ -27,10 +28,10 @@ export default function AuthForm({ onLogin }) {
       <h1>{isRegistering ? "Start watching." : "Welcome back."}</h1>
       <p className="muted">A calm, clear view of the services you care about.</p>
       <div className="tabs">
-        <button className={!isRegistering ? "active" : ""} onClick={() => setIsRegistering(false)}>
+        <button className={!isRegistering ? "active" : ""} onClick={() => { setIsRegistering(false); setError(""); }}>
           Sign in
         </button>
-        <button className={isRegistering ? "active" : ""} onClick={() => setIsRegistering(true)}>
+        <button className={isRegistering ? "active" : ""} onClick={() => { setIsRegistering(true); setError(""); }}>
           Create account
         </button>
       </div>

@@ -181,6 +181,7 @@ jobs:
 
             backend:
               image: "${WATCHTOWER_BACKEND_IMAGE:?WATCHTOWER_BACKEND_IMAGE is required}"
+              command: ["sh", "/app/start.sh"]
               env_file:
                 - ./backend/.env
               ports:
@@ -333,7 +334,7 @@ jobs:
             echo "Synchronizing the application database role"
             docker compose exec -T postgres \
               /docker-entrypoint-initdb.d/01-create-app-user.sh
-            echo "Running database migrations"
+            echo "Running database migrations before rollout"
             docker compose run --rm backend alembic upgrade head
             echo "Starting Watchtower"
             docker compose up -d --no-build --remove-orphans

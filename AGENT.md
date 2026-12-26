@@ -51,11 +51,13 @@ Browser suite after installing the test-only Playwright dependency and Chromium:
 npm ci --prefix frontend/tests/e2e
 ./frontend/tests/e2e/node_modules/.bin/playwright install chromium
 WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh
+# Browser suite only
+npm test --prefix frontend/tests/e2e
 ```
 
-The runner uses Python `unittest` for backend and repository tests, and Node's test runner for frontend behavior tests. The browser suite uses Playwright with mocked API responses. Migrate disposable PostgreSQL and set `WATCHTOWER_DB_TESTS=1` for retrieval tests; add `WATCHTOWER_LIVE_API_TESTS=1` with disposable Redis for the real API path, and `WATCHTOWER_LIVE_BROWSER_TESTS=1` with `WATCHTOWER_BROWSER_TESTS=1` for a browser-to-API flow. See `tests/README.md` for setup. The deploy workflow runs these paths on pull requests and main before image builds on main.
+The runner uses Python `unittest` for backend and repository tests, and Node's test runner for frontend behavior tests. The Playwright suite checks mocked authentication, navigation, validation, error recovery, and responsive nested controls on desktop, tablet, and mobile; it also fails on uncaught browser errors. Migrate disposable PostgreSQL and set `WATCHTOWER_DB_TESTS=1` for retrieval tests; add `WATCHTOWER_LIVE_API_TESTS=1` with disposable Redis for the real API path, and `WATCHTOWER_LIVE_BROWSER_TESTS=1` with `WATCHTOWER_BROWSER_TESTS=1` for real API registration and resource CRUD browser flows. See `tests/README.md` for setup. The deploy workflow runs these paths on pull requests and main before image builds on main.
 
-The compose services expose the frontend at `http://localhost:5173` and API at `http://localhost:8000`. Local Compose uses the Dockerfile's development stage; the production stage serves built assets with Nginx and reads `VITE_API_URL` at container startup. The API health endpoint is `/api/v1/health`; readiness and liveness are `/api/v1/health/ready` and `/api/v1/health/live`.
+The compose services expose the frontend at `http://localhost:5173` and API at `http://localhost:8000`. Local Compose migrates before starting Uvicorn; production uses `backend/start.sh` to migrate on each container start and exits if migration fails. The frontend development stage uses Vite; the production stage serves built assets with Nginx and reads `VITE_API_URL` at container startup. The API health endpoint is `/api/v1/health`; readiness and liveness are `/api/v1/health/ready` and `/api/v1/health/live`.
 
 ## Verification and handoff
 

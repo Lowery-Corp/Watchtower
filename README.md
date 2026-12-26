@@ -1,6 +1,6 @@
 # Watchtower
 
-Watchtower is a full-stack monitoring dashboard. It provides a React/Vite browser UI, a FastAPI API, project/environment/monitor management, health views, uptime history, and read-only API-key access for agents.
+Watchtower is a full-stack monitoring dashboard. It provides a React/Vite browser UI, a FastAPI API, project/environment/monitor management, API health endpoints, uptime history, and read-only API-key access for agents.
 
 This repository is actively evolving. `AGENT.md` contains the agent workflow, and `APPSTRUCTURE.md` is the living map of code and runtime boundaries. Read both before making changes and update them when structure or workflow changes.
 
@@ -33,6 +33,8 @@ Local Compose applies migrations before starting the backend. For a manually sta
 docker compose exec backend alembic upgrade head
 ```
 
+The production backend also runs `alembic upgrade head` on every container start before launching Uvicorn. A failed migration stops the container from serving traffic. The deploy workflow performs a migration before rollout as an additional check.
+
 Stop the stack with `docker compose down`. Persistent local data is held in named Compose volumes; remove volumes only when intentionally resetting local state.
 
 ## Development commands
@@ -56,16 +58,18 @@ To include desktop, tablet, and mobile browser tests, install the separate Playw
 npm ci --prefix frontend/tests/e2e
 ./frontend/tests/e2e/node_modules/.bin/playwright install chromium
 WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh
+# Browser suite only
+npm test --prefix frontend/tests/e2e
 ```
 
 To include PostgreSQL retrieval, live API, and browser-to-API integration tests, start disposable PostgreSQL and Redis instances, migrate the test database, then run from the root:
 
 ```bash
 (cd backend && DATABASE_URL=postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1:5432/watchtower_test alembic upgrade head)
-WATCHTOWER_DB_TESTS=1 WATCHTOWER_LIVE_API_TESTS=1 WATCHTOWER_BROWSER_TESTS=1 WATCHTOWER_LIVE_BROWSER_TESTS=1 DATABASE_URL=postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1:5432/watchtower_test REDIS_URL=redis://127.0.0.1:6379/0 FRONTEND_URL=http://127.0.0.1:14173 bash tests/run_all.sh
+WATCHTOWER_DB_TESTS=1 WATCHTOWER_LIVE_API_TESTS=1 WATCHTOWER_BROWSER_TESTS=1 WATCHTOWER_LIVE_BROWSER_TESTS=1 DATABASE_URL=postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1:5432/watchtower_test REDIS_URL=redis://127.0.0.1:6379/0 COOKIE_KEY=watchtower_test AUTH_API_URL=http://127.0.0.1:1 FRONTEND_URL=http://127.0.0.1:14173 bash tests/run_all.sh
 ```
 
-See `tests/README.md` for setup and scope. The deploy workflow runs browser and live API tests on pull requests and main before building images on main.
+The mocked browser cases cover registration, login/logout failures, navigation, form validation, retries, nested controls, and viewport fit on desktop, tablet, and mobile. Opt-in live browser cases cover registration and project/environment/monitor CRUD through the API. See `tests/README.md` for setup and scope. The deploy workflow runs browser and live API tests on pull requests and main before building images on main.
 
 The frontend uses `VITE_API_URL` and defaults to `http://localhost:8000` in the example configuration. Browser requests use cookie credentials for the authenticated API. The local Compose frontend runs Vite; the production image builds static assets and serves them with Nginx. Its entrypoint reads `VITE_API_URL` at container startup and writes a small browser runtime configuration file.
 
@@ -74,7 +78,7 @@ The frontend uses `VITE_API_URL` and defaults to `http://localhost:8000` in the 
 - Browser authentication: register, login, restore session, and logout.
 - Projects, environments, and monitors with nested CRUD workflows.
 - Monitor status/history collection and uptime pivot views.
-- API health, readiness, and liveness views.
+- Backend API health, readiness, and liveness endpoints for operational checks.
 - Read-only agent monitor/statistics routes protected by API keys.
 - Default projects, environments, and monitors are seeded by Alembic for the two existing user IDs. No default API key is seeded; newly created keys are returned once and stored as one-way digests.
 

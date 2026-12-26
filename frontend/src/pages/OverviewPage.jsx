@@ -1,7 +1,7 @@
 import ProjectSystemMap from "../components/overview/ProjectSystemMap";
 import { useUptimePivot } from "../hooks/useUptimePivot";
 
-export default function OverviewPage({ user, onNavigate, onLogout, textResponse }) {
+export default function OverviewPage({ user, onNavigate, onLogout, sessionError, textResponse }) {
   const { projects, summary, loading, error, refresh } = useUptimePivot();
   const username = user?.username?.split("@")[0];
 
@@ -41,6 +41,7 @@ export default function OverviewPage({ user, onNavigate, onLogout, textResponse 
           <span className="holo-summary__user" title={user?.username}>
             {user?.username}
           </span>
+          <button className="refresh" type="button" onClick={() => onNavigate("projects")}>Go to projects</button>
           <button className="refresh" onClick={refresh} disabled={loading}>
             ↻ {loading ? "Loading…" : "Refresh"}
           </button>
@@ -49,6 +50,7 @@ export default function OverviewPage({ user, onNavigate, onLogout, textResponse 
           </button>
         </div>
       </div>
+      {sessionError && <div className="holo-error holo-hud-panel" role="alert">{sessionError}</div>}
       {error && (
         <div className="holo-error holo-hud-panel" role="alert">
           <strong>We couldn’t load the overview data.</strong>
@@ -64,9 +66,6 @@ export default function OverviewPage({ user, onNavigate, onLogout, textResponse 
         <section className="holo-empty holo-hud-panel">
           <h2>No uptime data yet</h2>
           <p>Create a project, environment, and monitor to populate this view.</p>
-          <button className="primary" onClick={() => onNavigate("projects")}>
-            Go to projects
-          </button>
         </section>
       ) : (
         <>

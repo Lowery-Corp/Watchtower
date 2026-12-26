@@ -21,9 +21,9 @@ export async function api(path, options = {}) {
     /* empty response */
   }
 
-  if (!response.ok) {
+  if (!response.ok || body?.ok === false || body?.error) {
     const detail = Array.isArray(body?.detail) ? body.detail.map((error) => error.msg).join(" ") : body?.detail;
-    throw new Error(detail || `Request failed (${response.status})`);
+    throw new Error(detail || body?.error || body?.message || `Request failed (${response.status})`);
   }
   return body;
 }

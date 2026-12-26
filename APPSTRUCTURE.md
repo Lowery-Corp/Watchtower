@@ -43,6 +43,7 @@ backend/
 ├── main.py                  # FastAPI app, middleware, lifespan/background tasks
 ├── requirements.txt         # Pinned Python dependencies
 ├── Dockerfile               # Backend image
+├── start.sh                 # Production migration gate and Uvicorn startup
 ├── alembic.ini              # Migration configuration
 ├── alembic/                 # Migration environment, versions, and immutable seed data
 ├── api/v1/
@@ -85,7 +86,7 @@ frontend/
 │   ├── App.jsx              # Session restoration, navigation, composition
 │   ├── pages/               # Auth, overview, projects, environments, and monitors
 │   ├── layouts/             # Authenticated dashboard and auth page shells
-│   ├── components/           # Feature UI: auth, projects, environments, monitors, health, overview
+│   ├── components/           # Feature UI: auth, projects, environments, monitors, overview
 │   ├── hooks/               # Reusable data loading/polling behavior
 │   ├── services/            # API client and domain request wrappers
 │   ├── styles/              # Domain/chrome stylesheets
@@ -105,12 +106,13 @@ Browser routes use the History API: `/`, `/projects`, `/projects/:project_id`, `
 - `tests/test_compose_security.py`: Compose security assertions.
 - `tests/test_reproducible_builds.py`: image/build reproducibility assertions.
 - `tests/run_all.sh`: root-level runner for backend, repository, and frontend Node tests; set `WATCHTOWER_BROWSER_TESTS=1` to include Playwright.
+- `tests/test_backend_startup.py`: production migration-before-server startup checks.
 - `tests/test_frontend_image.sh`: Docker smoke test for the production static frontend image.
 - `tests/README.md`: root-level test setup and browser test commands.
 - `backend/tests/`: backend unit and FastAPI HTTP contract tests, plus opt-in PostgreSQL retrieval, live API, and Playwright API fixture tests against disposable services.
-- `frontend/tests/`: Node behavior/contract tests and `e2e/` Playwright browser flows at desktop, tablet, and mobile sizes.
+- `frontend/tests/`: Node behavior/contract tests and `e2e/` Playwright browser flows at desktop, tablet, and mobile sizes. The browser suite covers auth, validation, retries, navigation, nested controls, and uncaught runtime errors; opt-in desktop cases use the real API for registration and resource CRUD.
 
-From the repository root, run `bash tests/run_all.sh` for the local suite or `WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh` after installing Playwright and Chromium. With migrated disposable PostgreSQL and Redis running, set `WATCHTOWER_DB_TESTS=1`, `WATCHTOWER_LIVE_API_TESTS=1`, and the service URLs to include database and live API tests; set `WATCHTOWER_LIVE_BROWSER_TESTS=1` and `FRONTEND_URL=http://127.0.0.1:14173` with browser tests to exercise the real frontend-to-backend path. The deploy workflow validates those paths, the frontend build, and the production image on pull requests and main before image builds on main.
+From the repository root, run `bash tests/run_all.sh` for the local suite, `WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh` for all tests including mocked browser flows, or `npm test --prefix frontend/tests/e2e` for browser flows alone after installing Playwright and Chromium. With migrated disposable PostgreSQL and Redis running, set `WATCHTOWER_DB_TESTS=1`, `WATCHTOWER_LIVE_API_TESTS=1`, and the service URLs to include database and live API tests; set `WATCHTOWER_LIVE_BROWSER_TESTS=1` and `FRONTEND_URL=http://127.0.0.1:14173` with browser tests to exercise the real frontend-to-backend path. The deploy workflow validates those paths, the frontend build, and the production image on pull requests and main before image builds on main.
 
 ## Maintenance rule
 

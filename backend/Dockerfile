@@ -20,5 +20,5 @@ COPY . .
 # Expose API port
 EXPOSE 8000
 
-# Default command
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Migrate before every production backend startup.
+CMD ["sh", "/app/start.sh"]

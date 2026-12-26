@@ -28,6 +28,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
   const [textResponse, setTextResponse] = useState("");
+  const [sessionError, setSessionError] = useState("");
 
   useEffect(() => {
     const legacyPage = window.location.hash.slice(1);
@@ -55,10 +56,12 @@ export default function App() {
   };
 
   const signOut = async () => {
+    setSessionError("");
     try {
       await logout();
-    } finally {
       setUser(null);
+    } catch (error) {
+      setSessionError(error.message || "Sign-out failed. Please try again.");
     }
   };
 
@@ -68,7 +71,7 @@ export default function App() {
   return (
     <DashboardLayout>
       <div className={`holo-app-shell${route.page === "overview" ? "" : " holo-app-shell--panel-open"}`}>
-        <OverviewPage user={user} onNavigate={navigate} onLogout={signOut} textResponse={textResponse} />
+        <OverviewPage user={user} onNavigate={navigate} onLogout={signOut} sessionError={sessionError} textResponse={textResponse} />
         {route.page === "projects" && (
           <section className="holo-route-panel holo-hud-panel" aria-label="Project control panel">
             <button className="holo-route-panel__close" type="button" onClick={() => navigate("overview")}>
