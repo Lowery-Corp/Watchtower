@@ -8,4 +8,6 @@ class Base(DeclarativeBase):
 
 from models import (
     login_log,
+    monitoring,
+    api_key,
 )# noqa: F401

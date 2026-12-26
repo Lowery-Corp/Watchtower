@@ -20,7 +20,7 @@ test("overview mounts the Holo core as the primary systems view", async () => {
 });
 
 test("Holo styling defines core depth and alert surfaces", async () => {
-  const stylesheet = await readFile(stylesheetPath, "utf8");
+  const stylesheet = await readFile(stylesheetPath, "utf8") + await readFile(new URL("../src/index.css", import.meta.url), "utf8");
   for (const marker of [".holo-command", ".holo-core", ".holo-reticle", ".holo-scanlines", ".holo-satellite", ".project-panel", "@media (prefers-reduced-motion: reduce)"]) assert.ok(stylesheet.includes(marker), `missing ${marker}`);
 });
 
@@ -32,13 +32,14 @@ test("overview preserves operational fallback and navigation states", async () =
   assert.ok(map.includes("ProjectPivotPanel"));
 });
 
-test("project map handles real boolean status and visual satellites", async () => {
+test("project map handles real boolean status and selectable project rail", async () => {
   const source = await readFile(componentPath, "utf8");
   const layout = await readFile(new URL("../src/components/overview/orbLayout.js", import.meta.url), "utf8");
   assert.ok(source.includes("getProjectOrbStatus"));
   assert.ok(source.includes("getProjectOrbPosition"));
   assert.ok(layout.includes("typeof status === \"boolean\""));
-  assert.ok(source.includes("holo-satellite"));
+  assert.ok(source.includes("holo-project-field"));
+  assert.ok(source.includes("project-rail__item"));
 });
 
 test("project panels have hover-safe and explicit close controls", async () => {
@@ -62,11 +63,11 @@ test("AI core welcome message is transient and anchored to the core", async () =
   assert.ok(stylesheet.includes(".holo-core-message"));
 });
 
-test("collapsed projects are orb sprites and selected panels leave the orbit", async () => {
+test("project canvas and rail remain selectable while panels are open", async () => {
   const source = await readFile(componentPath, "utf8");
-  const stylesheet = await readFile(stylesheetPath, "utf8");
-  for (const marker of ["holo-satellites__orbit", "renderSatellite", "aria-expanded={focused}"]) assert.ok(source.includes(marker), `missing ${marker}`);
-  for (const marker of ["radial-gradient", "filter: drop-shadow", "holo-satellite--stationary", "animation: none !important"]) assert.ok(stylesheet.includes(marker), `missing ${marker}`);
+  const stylesheet = await readFile(stylesheetPath, "utf8") + await readFile(new URL("../src/index.css", import.meta.url), "utf8");
+  for (const marker of ["holo-project-field", "handleProjectCanvasClick", "aria-pressed={String(selectedProjectId) === projectId}", "ProjectPivotPanel"]) assert.ok(source.includes(marker), `missing ${marker}`);
+  for (const marker of [".holo-project-field", ".project-rail__item", ".project-pivot-panel"]) assert.ok(stylesheet.includes(marker), `missing ${marker}`);
 });
 
 

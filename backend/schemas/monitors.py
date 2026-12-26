@@ -28,7 +28,7 @@ class UpdateMonitorRequest(BaseModel):
 
 
 class MonitorStatusHistoryEntry(BaseModel):
-    status: str
+    status: bool
     timestamp: float
 
 
@@ -38,5 +38,5 @@ class GetMonitorResponse(BaseModel):
     url: str
     name: str
     description: str | None = None
-    status: str | None = None
+    status: bool | None = None
     status_history: list[MonitorStatusHistoryEntry] | None = None

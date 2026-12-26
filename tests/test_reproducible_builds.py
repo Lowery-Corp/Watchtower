@@ -12,6 +12,16 @@ class ReproducibleBuildTests(unittest.TestCase):
         self.assertIn("RUN npm ci", dockerfile)
         self.assertNotIn("RUN npm install", dockerfile)
 
+    def test_production_frontend_serves_static_build(self) -> None:
+        dockerfile = (REPO_ROOT / "frontend/Dockerfile").read_text()
+        compose = (REPO_ROOT / "docker-compose.yaml").read_text()
+        self.assertIn("FROM development AS build", dockerfile)
+        self.assertIn("RUN npm run build", dockerfile)
+        self.assertIn("COPY --from=build /app/dist", dockerfile)
+        self.assertIn("FROM nginx:stable-alpine@sha256:", dockerfile)
+        self.assertIn("target: development", compose)
+        self.assertNotIn('CMD ["npm", "run", "dev"', dockerfile)
+
     def test_runtime_images_are_digest_pinned(self) -> None:
         for path in (REPO_ROOT / "backend/Dockerfile", REPO_ROOT / "frontend/Dockerfile"):
             dockerfile = path.read_text()

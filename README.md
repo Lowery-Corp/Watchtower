@@ -8,7 +8,7 @@ This repository is actively evolving. `AGENT.md` contains the agent workflow, an
 
 - Frontend: React 19 + Vite 7 + Tailwind Vite integration
 - Backend: FastAPI on Python 3.12
-- Data services: PostgreSQL/pgvector and Redis 7
+- Data services: PostgreSQL/pgvector for projects, environments, monitors, checks, and API-key digests; Redis 7 for cache and rate limits
 - Runtime: Docker Compose for local development
 - Backend migrations: Alembic
 
@@ -27,7 +27,7 @@ Open:
 - API docs: `http://localhost:8000/docs`
 - Health: `http://localhost:8000/api/v1/health`
 
-Apply migrations when needed:
+Local Compose applies migrations before starting the backend. For a manually started backend, or to re-run migrations explicitly:
 
 ```bash
 docker compose exec backend alembic upgrade head
@@ -37,18 +37,37 @@ Stop the stack with `docker compose down`. Persistent local data is held in name
 
 ## Development commands
 
+Run these commands from the repository root after installing `backend/requirements.txt` in a Python 3.12 environment and running `npm ci --prefix frontend`:
+
 ```bash
-# Frontend build
-cd frontend && npm run build
+# Backend unit and HTTP tests, repository checks, and frontend Node tests
+bash tests/run_all.sh
 
-# Backend tests (prepared Python environment/container)
-python -m pytest backend/tests
+# Frontend production build
+npm run build --prefix frontend
 
-# Repository-level tests
-python -m pytest tests
+# Production frontend image smoke test (requires Docker)
+bash tests/test_frontend_image.sh
 ```
 
-The frontend uses `VITE_API_URL` and defaults to `http://localhost:8000` in the example configuration. Browser requests use cookie credentials for the authenticated API.
+To include desktop, tablet, and mobile browser tests, install the separate Playwright dependency and Chromium, then run the same root-level runner:
+
+```bash
+npm ci --prefix frontend/tests/e2e
+./frontend/tests/e2e/node_modules/.bin/playwright install chromium
+WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh
+```
+
+To include PostgreSQL retrieval, live API, and browser-to-API integration tests, start disposable PostgreSQL and Redis instances, migrate the test database, then run from the root:
+
+```bash
+(cd backend && DATABASE_URL=postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1:5432/watchtower_test alembic upgrade head)
+WATCHTOWER_DB_TESTS=1 WATCHTOWER_LIVE_API_TESTS=1 WATCHTOWER_BROWSER_TESTS=1 WATCHTOWER_LIVE_BROWSER_TESTS=1 DATABASE_URL=postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1:5432/watchtower_test REDIS_URL=redis://127.0.0.1:6379/0 FRONTEND_URL=http://127.0.0.1:14173 bash tests/run_all.sh
+```
+
+See `tests/README.md` for setup and scope. The deploy workflow runs browser and live API tests on pull requests and main before building images on main.
+
+The frontend uses `VITE_API_URL` and defaults to `http://localhost:8000` in the example configuration. Browser requests use cookie credentials for the authenticated API. The local Compose frontend runs Vite; the production image builds static assets and serves them with Nginx. Its entrypoint reads `VITE_API_URL` at container startup and writes a small browser runtime configuration file.
 
 ## Main capabilities
 
@@ -57,6 +76,7 @@ The frontend uses `VITE_API_URL` and defaults to `http://localhost:8000` in the 
 - Monitor status/history collection and uptime pivot views.
 - API health, readiness, and liveness views.
 - Read-only agent monitor/statistics routes protected by API keys.
+- Default projects, environments, and monitors are seeded by Alembic for the two existing user IDs. No default API key is seeded; newly created keys are returned once and stored as one-way digests.
 
 The current API route families are assembled in `backend/api/v1/api.py`; frontend service wrappers live under `frontend/src/services/`. Confirm exact request/response shapes in the implementation before adding UI behavior.
 
@@ -65,13 +85,13 @@ The current API route families are assembled in `backend/api/v1/api.py`; fronten
 - `AGENT.md` — required workflow and update rules for coding agents.
 - `APPSTRUCTURE.md` — top-level, backend, frontend, runtime, documentation, and test map.
 - `backend/` — FastAPI app, migrations, repositories, services, background tasks, and backend tests.
-- `frontend/` — React/Vite app, feature UI, service wrappers, styles, and frontend contract tests.
+- `frontend/` — React/Vite app, feature UI, service wrappers, styles, Node behavior tests, and browser tests.
 - `postgres/init/` — database initialization scripts mounted by Compose.
 - `docs/agent-api.md` — agent API usage and key safety.
 - `docs/security-analysis.md` — security assessment and remediation tracking.
 - `frontend/BUILD_FRONTEND.md` — frontend implementation boundaries and handoff workflow.
 - `frontend/FEATURES.md` — living frontend feature history.
-- `tests/` — repository-level Compose and reproducible-build checks.
+- `tests/` — root-level test runner, setup guide, and repository checks.
 
 ## Living documentation rule
 

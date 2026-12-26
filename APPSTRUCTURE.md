@@ -15,7 +15,7 @@ Watchtower/
 ├── frontend/                # React/Vite application and frontend contract tests
 ├── postgres/init/           # PostgreSQL initialization scripts mounted by Compose
 ├── docs/                    # API and security documentation
-├── tests/                   # Repository-level Compose/build/security tests
+├── tests/                   # Root test runner, setup guide, and repository checks
 └── .github/workflows/       # Deployment automation
 ```
 
@@ -27,14 +27,14 @@ Ignored/generated content includes `frontend/node_modules/`, `frontend/dist/`, P
 Browser
   │
   ▼
-React/Vite frontend :5173  ──JSON + cookie credentials──▶  FastAPI :8000
+React frontend :5173  ──JSON + cookie credentials──▶  FastAPI :8000
                                                            │
                                       ┌────────────────────┼────────────────────┐
                                       ▼                    ▼                    ▼
                                   PostgreSQL            Redis             monitored URLs
 ```
 
-`docker-compose.yaml` starts four services: `frontend`, `backend`, `postgres`, and `db-cache` (Redis). Backend startup connects to Redis and starts background monitor/check cleanup tasks. The backend mounts `backend/` into the container for reload-oriented local development; the frontend mounts `frontend/` and keeps dependencies in a named volume.
+`docker-compose.yaml` starts four services: `frontend`, `backend`, `postgres`, and `db-cache` (Redis). Local Compose applies Alembic migrations before starting the backend. Alembic seeds monitoring defaults on migration; SQLAlchemy persists CRUD, check history, and API-key digests in PostgreSQL. Backend startup connects to Redis and starts bounded parallel monitor checks and cleanup tasks. The backend mounts `backend/` into the container for reload-oriented local development; the frontend uses the Dockerfile's Vite development stage, mounts `frontend/`, and keeps dependencies in a named volume. The production Dockerfile stage builds static assets and serves them with Nginx; `VITE_API_URL` is written to a browser runtime configuration file when the container starts.
 
 ## Backend map
 
@@ -44,22 +44,23 @@ backend/
 ├── requirements.txt         # Pinned Python dependencies
 ├── Dockerfile               # Backend image
 ├── alembic.ini              # Migration configuration
-├── alembic/                 # Migration environment and versions
+├── alembic/                 # Migration environment, versions, and immutable seed data
 ├── api/v1/
 │   ├── api.py               # Router assembly
 │   └── endpoints/           # auth, health, projects, environments, monitors, API keys, agent
 ├── auth/                    # Cookie/API-key authentication dependencies
-├── cache/                   # Redis client, cache dependencies, cache helpers
+├── cache/                   # Redis client, cache keys, invalidation, cache helpers
 ├── core/                    # Settings and retry utilities
-├── db/                      # Database/session abstractions and current persistence wiring
+├── db/                      # Async sessions and ORM-to-Pydantic serialization
 ├── httpxC/                  # Shared outbound HTTP client
 ├── middleware/              # Request middleware such as request IDs
 ├── models/                  # Persistence/domain models
 ├── repositories/            # Data access and external-auth integration
 ├── schemas/                 # Pydantic request/response schemas
+├── security/                # One-way API-key cryptographic protection
 ├── services/                # Monitoring security/statistics/rate-limit logic
 ├── tasks/                   # Periodic monitor and status-history work
-└── tests/                   # Backend unit/contract tests
+└── tests/                   # Backend unit and HTTP contract tests
 ```
 
 API routes are mounted below `/api/v1`. Resource nesting is projects → environments → monitors. Agent read routes and API-key management are separate from the browser resource routes; see `docs/agent-api.md` for the external agent contract.
@@ -71,7 +72,10 @@ frontend/
 ├── index.html               # Vite document entry
 ├── package.json             # Scripts and dependencies
 ├── vite.config.js           # Vite configuration
-├── Dockerfile               # Local frontend container
+├── Dockerfile               # Vite development and static Nginx production stages
+├── nginx.conf               # Production SPA and static asset serving
+├── docker-entrypoint.d/     # Writes production browser runtime configuration
+├── public/runtime-config.js # Development fallback runtime configuration
 ├── .env.example             # VITE_API_URL template
 ├── BUILD_FRONTEND.md        # Frontend-only implementation workflow
 ├── FEATURES.md              # Living frontend feature handoff log
@@ -87,7 +91,7 @@ frontend/
 │   ├── styles/              # Domain/chrome stylesheets
 │   ├── index.css            # Global styles and tokens
 │   └── signal-room.css      # Immersive dashboard/visual treatment styles
-└── tests/                   # Node contract tests for visual/UI behavior
+└── tests/                   # Node behavior/contract tests and Playwright browser flows
 ```
 
 Browser routes use the History API: `/`, `/projects`, `/projects/:project_id`, `/projects/:project_id/environments/:environment_id`, `/projects/:project_id/environments/:environment_id/monitors/:monitor_id`. Keep browser API calls in `src/services/`, and include credentials for cookie-authenticated requests.
@@ -100,8 +104,13 @@ Browser routes use the History API: `/`, `/projects`, `/projects/:project_id`, `
 - `frontend/FEATURES.md`: chronological frontend feature handoff.
 - `tests/test_compose_security.py`: Compose security assertions.
 - `tests/test_reproducible_builds.py`: image/build reproducibility assertions.
-- `backend/tests/`: backend behavior tests.
-- `frontend/tests/`: frontend contract tests executed with the repository's Node tooling.
+- `tests/run_all.sh`: root-level runner for backend, repository, and frontend Node tests; set `WATCHTOWER_BROWSER_TESTS=1` to include Playwright.
+- `tests/test_frontend_image.sh`: Docker smoke test for the production static frontend image.
+- `tests/README.md`: root-level test setup and browser test commands.
+- `backend/tests/`: backend unit and FastAPI HTTP contract tests, plus opt-in PostgreSQL retrieval, live API, and Playwright API fixture tests against disposable services.
+- `frontend/tests/`: Node behavior/contract tests and `e2e/` Playwright browser flows at desktop, tablet, and mobile sizes.
+
+From the repository root, run `bash tests/run_all.sh` for the local suite or `WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh` after installing Playwright and Chromium. With migrated disposable PostgreSQL and Redis running, set `WATCHTOWER_DB_TESTS=1`, `WATCHTOWER_LIVE_API_TESTS=1`, and the service URLs to include database and live API tests; set `WATCHTOWER_LIVE_BROWSER_TESTS=1` and `FRONTEND_URL=http://127.0.0.1:14173` with browser tests to exercise the real frontend-to-backend path. The deploy workflow validates those paths, the frontend build, and the production image on pull requests and main before image builds on main.
 
 ## Maintenance rule
 

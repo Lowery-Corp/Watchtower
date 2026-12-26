@@ -6,6 +6,7 @@
 
 ## Implemented
 
+- The production container now serves a built React bundle through Nginx on port 5173. `VITE_API_URL` is applied when the container starts through `/runtime-config.js`; local Compose keeps the Vite development workflow.
 - Replaced project and environment card grids with responsive data tables containing resource names, descriptions, counts/status, full IDs, and row actions.
 - Replaced hash navigation with History API routes: `/`, `/projects`, `/projects/{project_id}`, `/projects/{project_id}/environments/{environment_id}`, and `/health`; direct links and browser back/forward preserve resource context.
 - Projects workspace with responsive list, loading/empty/error states, create/edit forms, deletion confirmation, and refresh controls.

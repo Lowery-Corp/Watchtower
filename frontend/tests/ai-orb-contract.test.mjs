@@ -43,7 +43,7 @@ test("Overview owns the visible Holo identity overlay and session controls", asy
   const app = await readFile(appPath, "utf8");
   for (const marker of ["holo-command-identity", "holo-summary__controls", "DISCONNECT", "onLogout"]) assert.ok(overview.includes(marker), `missing ${marker}`);
   assert.equal(component.includes("holo-command__identity"), false);
-  assert.ok(app.includes("<OverviewPage user={user} onNavigate={navigate} onLogout={signOut} />"));
+  assert.match(app, /<OverviewPage\s+user=\{user\}\s+onNavigate=\{navigate\}\s+onLogout=\{signOut\}/);
   assert.equal(app.includes("HoloGlobalNav"), false);
   assert.equal(overview.includes("<header"), false);
 });

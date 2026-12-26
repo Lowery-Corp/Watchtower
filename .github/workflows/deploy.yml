@@ -3,6 +3,8 @@ name: Build and Deploy Watchtower
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,9 +19,89 @@ env:
   FRONTEND_IMAGE_NAME: watchtower-frontend
 
 jobs:
+  validate:
+    name: Validate tests and browser flows
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:266d3c257594e195b309ae9d1805e54c788f1d7b375f56bf6c367aac6c917e7b
+        env:
+          POSTGRES_USER: watchtower_test
+          POSTGRES_PASSWORD: watchtower_test
+          POSTGRES_DB: watchtower_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U watchtower_test -d watchtower_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements.txt
+
+      - name: Migrate disposable test database
+        env:
+          DATABASE_URL: postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1/watchtower_test
+        run: (cd backend && alembic upgrade head)
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Build frontend
+        run: npm run build --prefix frontend
+
+      - name: Smoke-test production frontend image
+        run: bash tests/test_frontend_image.sh
+
+      - name: Install browser test dependencies
+        run: |
+          npm ci --prefix frontend/tests/e2e --no-audit --no-fund
+          (cd frontend/tests/e2e && npx playwright install --with-deps chromium)
+
+      - name: Run all tests
+        env:
+          DATABASE_URL: postgresql+asyncpg://watchtower_test:watchtower_test@127.0.0.1/watchtower_test
+          REDIS_URL: redis://127.0.0.1:6379/0
+          COOKIE_KEY: watchtower_test
+          AUTH_API_URL: http://127.0.0.1:1
+          FRONTEND_URL: http://127.0.0.1:14173
+          WATCHTOWER_BROWSER_TESTS: '1'
+          WATCHTOWER_LIVE_BROWSER_TESTS: '1'
+          WATCHTOWER_LIVE_API_TESTS: '1'
+          WATCHTOWER_DB_TESTS: '1'
+        run: bash tests/run_all.sh
+
   build-images:
     if: github.ref == 'refs/heads/main'
     name: Build container images
+    needs: validate
     runs-on: ubuntu-latest
     environment: build and deploy
     outputs:

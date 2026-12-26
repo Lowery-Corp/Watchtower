@@ -38,25 +38,24 @@ docker compose exec backend alembic upgrade head
 docker compose down
 ```
 
-Frontend-only validation:
+Test suite and frontend build:
 
 ```bash
-cd frontend && npm run build
+bash tests/run_all.sh
+npm run build --prefix frontend
 ```
 
-Backend tests (inside a prepared backend Python environment/container):
+Browser suite after installing the test-only Playwright dependency and Chromium:
 
 ```bash
-python -m pytest backend/tests
+npm ci --prefix frontend/tests/e2e
+./frontend/tests/e2e/node_modules/.bin/playwright install chromium
+WATCHTOWER_BROWSER_TESTS=1 bash tests/run_all.sh
 ```
 
-Repository tests:
+The runner uses Python `unittest` for backend and repository tests, and Node's test runner for frontend behavior tests. The browser suite uses Playwright with mocked API responses. Migrate disposable PostgreSQL and set `WATCHTOWER_DB_TESTS=1` for retrieval tests; add `WATCHTOWER_LIVE_API_TESTS=1` with disposable Redis for the real API path, and `WATCHTOWER_LIVE_BROWSER_TESTS=1` with `WATCHTOWER_BROWSER_TESTS=1` for a browser-to-API flow. See `tests/README.md` for setup. The deploy workflow runs these paths on pull requests and main before image builds on main.
 
-```bash
-python -m pytest tests
-```
-
-The compose services expose the frontend at `http://localhost:5173` and API at `http://localhost:8000`. The API health endpoint is `/api/v1/health`; readiness and liveness are `/api/v1/health/ready` and `/api/v1/health/live`.
+The compose services expose the frontend at `http://localhost:5173` and API at `http://localhost:8000`. Local Compose uses the Dockerfile's development stage; the production stage serves built assets with Nginx and reads `VITE_API_URL` at container startup. The API health endpoint is `/api/v1/health`; readiness and liveness are `/api/v1/health/ready` and `/api/v1/health/live`.
 
 ## Verification and handoff
 
