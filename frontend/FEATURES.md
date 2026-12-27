@@ -2,6 +2,7 @@
 
 ## UI workflow reliability
 
+- Browser voice activity detection ends an utterance after 500 ms of silence to send transcription requests sooner; natural pauses may need a longer threshold.
 - Account creation signs in immediately so a successful registration opens the authenticated command room.
 - API responses with `ok: false` or an `error` field surface their message in the UI, including when the server returns HTTP 200.
 - Failed sign-out keeps the current session visible and explains the error. Failed project saves show an error inside the form so the user can retry.

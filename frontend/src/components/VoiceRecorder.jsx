@@ -26,6 +26,7 @@ export function VoiceListener({ onCommand, setTextResponse }) {
     try {
       const myvad = await window.vad.MicVAD.new({
         startOnLoad: false,
+        redemptionMs: 500,
         onnxWASMBasePath: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/",
         baseAssetPath: "https://cdn.jsdelivr.net/npm/@ricky0123/vad-web@0.0.31/dist/",
         ortConfig: (ort) => {

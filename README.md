@@ -33,7 +33,16 @@ Local Compose applies migrations before starting the backend. For a manually sta
 docker compose exec backend alembic upgrade head
 ```
 
-The production backend also runs `alembic upgrade head` on every container start before launching Uvicorn. A failed migration stops the container from serving traffic. The deploy workflow performs a migration before rollout as an additional check.
+The application database role must own or have `USAGE` and `CREATE` on the `app` schema. The PostgreSQL initialization script creates that schema and role on a fresh volume; for an existing volume, synchronize them from the repository root before starting the backend:
+
+```bash
+docker compose up -d postgres
+docker compose exec -T postgres /docker-entrypoint-initdb.d/01-create-app-user.sh
+```
+
+Set `APP_DB_USER` and `APP_DB_PASSWORD` in the root `.env` for that script. Alembic reuses an existing `app` schema without requiring database-wide `CREATE` privilege from the application role.
+
+The production backend also runs `alembic upgrade head` on every container start before launching Uvicorn. A failed migration stops the container from serving traffic. The deploy workflow performs a migration before rollout as an additional check. The backend loads its speech model during startup; the Compose health check allows five minutes for a cold download, and a named volume keeps the model cached across container replacements.
 
 Stop the stack with `docker compose down`. Persistent local data is held in named Compose volumes; remove volumes only when intentionally resetting local state.
 

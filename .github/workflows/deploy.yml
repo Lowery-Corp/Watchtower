@@ -196,7 +196,9 @@ jobs:
                 interval: 10s
                 timeout: 5s
                 retries: 6
-                start_period: 10s
+                start_period: 5m
+              volumes:
+                - watchtower_whisper_model_cache:/root/.cache/huggingface
               restart: unless-stopped
 
             postgres:
@@ -226,6 +228,8 @@ jobs:
           volumes:
             watchtower_postgres_data:
               name: watchtower_postgres_data
+            watchtower_whisper_model_cache:
+              name: watchtower_whisper_model_cache
           COMPOSE
 
       - name: Connect GitHub Actions to Tailscale

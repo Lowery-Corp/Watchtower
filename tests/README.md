@@ -19,6 +19,8 @@ WATCHTOWER_DB_TESTS=1 WATCHTOWER_LIVE_API_TESTS=1 DATABASE_URL=postgresql+asyncp
 
 The database tests verify all seeded rows and nested retrieval for both users, plus persisted CRUD, check history, and API-key digests. The live test starts Uvicorn against the disposable PostgreSQL and Redis instances and a local Vaults stub. It checks registration, login, project CRUD and cache invalidation, API-key creation/revocation, agent authorization, and logout. Keep Redis disposable because application startup currently flushes its Redis database.
 
+The database suite also creates a temporary PostgreSQL database and restricted application role to verify Alembic can migrate when `app` already exists and the role lacks database-wide `CREATE`. The connection in `DATABASE_URL` must be allowed to create databases and roles for this case; the test skips itself otherwise and removes its temporary database and role after running.
+
 To include browser-to-API flows, add `WATCHTOWER_BROWSER_TESTS=1 WATCHTOWER_LIVE_BROWSER_TESTS=1` to that command after installing Playwright. Playwright starts a second API process and local Vaults stub on port 18080. The browser registers and signs in, then runs a separate project, environment, and monitor create/edit/delete workflow against the real API.
 
 Browser tests exercise the real React/Vite UI with isolated API responses. Install their separate test-only dependency and Chromium once:

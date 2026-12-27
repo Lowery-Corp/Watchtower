@@ -64,7 +64,12 @@ def run_migrations_offline() -> None:
 
 def do_run_migrations(connection: Connection) -> None:
     # Alembic creates its version table before running the first migration.
-    connection.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS app")
+    # A schema owner can migrate tables without database-wide CREATE privilege.
+    # PostgreSQL checks that privilege even for CREATE SCHEMA IF NOT EXISTS.
+    if connection.exec_driver_sql(
+        "SELECT 1 FROM pg_namespace WHERE nspname = 'app'"
+    ).scalar() is None:
+        connection.exec_driver_sql("CREATE SCHEMA app")
     connection.commit()
     context.configure(
         connection=connection,

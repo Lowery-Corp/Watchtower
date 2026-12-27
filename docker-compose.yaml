@@ -35,9 +35,11 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+      start_period: 5m
     restart: always
     volumes:
       - ./backend:/app
+      - whisper_model_cache:/root/.cache/huggingface
 
   postgres:
     image: pgvector/pgvector:pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
@@ -72,3 +74,5 @@ volumes:
     name: watchtower_redis
   postgres_app_blueprint_data:
     name: watchtower_postgres_data
+  whisper_model_cache:
+    name: watchtower_whisper_model_cache
