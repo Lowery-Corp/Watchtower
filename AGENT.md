@@ -5,6 +5,7 @@ This file is the repository-local handoff for coding agents. Read it before chan
 ## Repository location and boundaries
 
 - Repository: `/srv/projects/personal/Watchtower` on `vm-work-dev-db`.
+- Web app environments: development at `https://dwatchtower.johnmgrubbs.io`; production at `https://watchtower.johnmgrubbs.io`.
 - Work from the repository root. Do not assume `/srv/projects` exists on the local Hermes host; use SSH for dev-server work.
 - Root services: React/Vite frontend, FastAPI backend, PostgreSQL/pgvector, and Redis, orchestrated by `docker-compose.yaml`.
 - Treat `.env` files and credentials as secret. Never print, commit, or copy their values into documentation.

@@ -12,6 +12,13 @@ This repository is actively evolving. `AGENT.md` contains the agent workflow, an
 - Runtime: Docker Compose for local development
 - Backend migrations: Alembic
 
+## Environments
+
+| Environment | Web app |
+| --- | --- |
+| Development | https://dwatchtower.johnmgrubbs.io |
+| Production | https://watchtower.johnmgrubbs.io |
+
 ## Run locally
 
 Copy or create the local environment files without committing secrets. The repository expects root, backend, and frontend environment configuration; use the corresponding `.env.example` files as templates.
@@ -19,6 +26,8 @@ Copy or create the local environment files without committing secrets. The repos
 ```bash
 docker compose up --build
 ```
+
+On the dev host, Docker's bridge DNS cannot reliably reach the package registries. The local Compose file uses host networking for image build steps, so `docker compose build` works with the host resolver. For a direct image build, pass `--network host`, for example `docker build --network host -t watchtower-frontend ./frontend` or `docker build --network host -t watchtower-backend ./backend`. Runtime containers retain their normal Compose network.
 
 Open:
 
