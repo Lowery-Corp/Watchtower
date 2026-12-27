@@ -7,16 +7,22 @@ function assertApiSuccess(payload) {
 
 export function normalizeMonitor(value) {
   if (!value || typeof value !== "object" || !(value.id || value.monitor_id || value.name || value.monitor_name)) return null;
-  const currentStatus = value.status === true || value.status === "up" || value.status === "operational"
-    ? true
-    : value.status === false || value.status === "down" || value.status === "unavailable"
+  const currentStatus =
+    value.status === true || value.status === "up" || value.status === "operational"
+      ? true
+      : value.status === false || value.status === "down" || value.status === "unavailable"
       ? false
       : null;
-  const statusHistory = Array.isArray(value.status_history) ? value.status_history.map((entry, index) => ({
-    id: `${entry?.timestamp ?? "unknown"}-${index}`,
-    status: entry?.status === true || entry?.status === "up" || entry?.status === "operational",
-    timestamp: Number(entry?.timestamp),
-  })).filter((entry) => Number.isFinite(entry.timestamp)).sort((a, b) => b.timestamp - a.timestamp) : [];
+  const statusHistory = Array.isArray(value.status_history)
+    ? value.status_history
+        .map((entry, index) => ({
+          id: `${entry?.timestamp ?? "unknown"}-${index}`,
+          status: entry?.status === true || entry?.status === "up" || entry?.status === "operational",
+          timestamp: Number(entry?.timestamp),
+        }))
+        .filter((entry) => Number.isFinite(entry.timestamp))
+        .sort((a, b) => b.timestamp - a.timestamp)
+    : [];
   return {
     ...value,
     monitor_id: value.monitor_id || value.id,
@@ -39,10 +45,12 @@ export function normalizeMonitors(payload) {
   }
   const single = normalizeMonitor(payload);
   if (single) return [single];
-  return Object.entries(payload).map(([monitorId, monitor]) => {
-    if (!monitor || typeof monitor !== "object") return null;
-    return normalizeMonitor(monitor.id || monitor.monitor_id ? monitor : { ...monitor, id: monitorId });
-  }).filter(Boolean);
+  return Object.entries(payload)
+    .map(([monitorId, monitor]) => {
+      if (!monitor || typeof monitor !== "object") return null;
+      return normalizeMonitor(monitor.id || monitor.monitor_id ? monitor : { ...monitor, id: monitorId });
+    })
+    .filter(Boolean);
 }
 
 function monitorEndpoint(projectId, environmentId, monitorId) {
@@ -63,7 +71,9 @@ export async function createMonitor(projectId, environmentId, values) {
 }
 
 export async function updateMonitor(projectId, environmentId, monitorId, values) {
-  return normalizeMonitor(assertApiSuccess(await api(monitorEndpoint(projectId, environmentId, monitorId), { method: "PUT", body: JSON.stringify(values) })));
+  return normalizeMonitor(
+    assertApiSuccess(await api(monitorEndpoint(projectId, environmentId, monitorId), { method: "PUT", body: JSON.stringify(values) }))
+  );
 }
 
 export async function deleteMonitor(projectId, environmentId, monitorId) {

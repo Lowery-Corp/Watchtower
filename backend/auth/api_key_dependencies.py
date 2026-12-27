@@ -30,7 +30,7 @@ async def get_current_api_key_user(
             headers={"Retry-After": "60"},
         )
 
-    record = authenticate_api_key(api_key)
+    record = await authenticate_api_key(api_key)
     if record is None:
         try:
             invalid_allowed = await consume_rate_limit(

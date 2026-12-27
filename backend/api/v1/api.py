@@ -8,6 +8,7 @@ from api.v1.endpoints import (
     monitors,
     api_keys,
     agent,
+    whispr,
 )
 
 api_router = APIRouter()
@@ -21,3 +22,4 @@ api_router.include_router(environments.router, prefix="/projects", tags=["Enviro
 api_router.include_router(monitors.router, prefix="/projects", tags=["Monitors"])
 api_router.include_router(api_keys.router, prefix="/api-keys", tags=["API keys"])
 api_router.include_router(agent.router, prefix="/agent", tags=["Agent API"])
+api_router.include_router(whispr.router, prefix="/whispr", tags=["Whispr API"])

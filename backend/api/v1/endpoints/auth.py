@@ -122,7 +122,7 @@ async def register_route(
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, bool | str]:
     user_created = await register_user(
-        email=new_user.email,
+        email=new_user.username,
         password=new_user.password,
     )
 

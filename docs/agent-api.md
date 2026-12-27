@@ -12,6 +12,7 @@ Content-Type: application/json
 ```
 
 The response contains the plaintext `key` exactly once. Store it securely. Listing keys only returns metadata; it never returns plaintext again.
+Watchtower stores a one-way digest and key metadata in PostgreSQL. The old hardcoded development key is not seeded by the database migration.
 
 ## Agent requests
 

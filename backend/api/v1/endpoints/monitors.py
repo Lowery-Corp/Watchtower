@@ -5,6 +5,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.encoders import jsonable_encoder
 from redis.asyncio import Redis
+from cache.keys import monitor_cache_key, invalidate_monitor_cache
 
 from auth.dependencies import get_current_user
 from schemas.user import AuthorizedUser
@@ -17,21 +18,6 @@ from repositories.monitors import (
 )
 
 router = APIRouter()
-
-
-def monitor_cache_key(
-    user_id: UUID,
-    project_id: UUID,
-    environment_id: UUID,
-    monitor_id: UUID | None = None,
-) -> str:
-    return (
-        f"monitors:"
-        f"{str(user_id).replace("-", "")}:"
-        f"{str(project_id).replace("-", "")}:"
-        f"{str(environment_id).replace("-", "")}:"
-        f"{str(monitor_id).replace("-", "") or 'all'}"
-    )
 
 
 @router.get("/{project_id}/environments/{environment_id}/monitors", summary="Get all monitors for a specific environment in a specific project for the current user")
@@ -99,13 +85,8 @@ async def new_monitor(
 
     redis: Redis = request.app.state.redis
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id,
-            environment_id=environment_id,
-        )
-    )
+    if not new_monitor.get("error"):
+        await invalidate_monitor_cache(redis, current_user.id, project_id, environment_id)
 
     return new_monitor
 
@@ -129,19 +110,8 @@ async def edit_monitor(
 
     redis: Redis = request.app.state.redis
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id,
-            environment_id=environment_id,
-        ),
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id,
-            environment_id=environment_id,
-            monitor_id=monitor_id,
-        ),
-    )
+    if not updated_monitor.get("error"):
+        await invalidate_monitor_cache(redis, current_user.id, project_id, environment_id, monitor_id)
 
     return updated_monitor
 
@@ -163,18 +133,7 @@ async def remove_monitor(
 
     redis: Redis = request.app.state.redis
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id,
-            environment_id=environment_id,
-        ),
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id,
-            environment_id=environment_id,
-            monitor_id=monitor_id,
-        ),
-    )
+    if not deleted_monitor.get("error"):
+        await invalidate_monitor_cache(redis, current_user.id, project_id, environment_id, monitor_id)
 
     return deleted_monitor

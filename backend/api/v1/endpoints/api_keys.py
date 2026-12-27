@@ -20,7 +20,7 @@ async def create_key(
     response: Response,
     current_user: AuthorizedUser = Depends(get_current_user),
 ) -> ApiKeyCreated:
-    record, value = create_api_key(
+    record, value = await create_api_key(
         user_id=current_user.id, name=body.name, expires_at=body.expires_at
     )
     response.headers["Cache-Control"] = "no-store"
@@ -31,7 +31,7 @@ async def create_key(
 async def get_keys(
     current_user: AuthorizedUser = Depends(get_current_user),
 ) -> list[ApiKeyMetadata]:
-    return [metadata(record) for record in list_api_keys(user_id=current_user.id)]
+    return [metadata(record) for record in await list_api_keys(user_id=current_user.id)]
 
 
 @router.delete("/{key_id}", response_model=ApiKeyMetadata)
@@ -39,7 +39,7 @@ async def revoke_key(
     key_id: UUID,
     current_user: AuthorizedUser = Depends(get_current_user),
 ) -> ApiKeyMetadata:
-    record = revoke_api_key(user_id=current_user.id, key_id=key_id)
+    record = await revoke_api_key(user_id=current_user.id, key_id=key_id)
     if record is None:
         raise HTTPException(status_code=404, detail="API key not found")
     return metadata(record)

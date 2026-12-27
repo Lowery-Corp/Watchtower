@@ -164,8 +164,7 @@ function projectOrb(canvas, projects, selectedProjectId, reducedMotion, phaseRef
   return () => cancelAnimationFrame(frameId);
 }
 
-export default function ProjectSystemMap({ projects, onNavigate, welcomeName, onDataChanged }) {
-  const agent = { name: "WATCHTOWER AI CORE" };
+export default function ProjectSystemMap({ projects, onNavigate, welcomeName, onDataChanged, textResponse }) {
   const canvasRef = useRef(null);
   const projectCanvasRef = useRef(null);
   const phaseRef = useRef(0);
@@ -243,6 +242,7 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
     if (panelCloseTimerRef.current) window.clearTimeout(panelCloseTimerRef.current);
     panelCloseTimerRef.current = null;
   };
+
   const closePanel = () => {
     clearPanelTimer();
     if (panelStack.length) {
@@ -251,10 +251,12 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
     }
     setSelectedProjectId(null);
   };
+
   const schedulePanelClose = () => {
     if (panelCloseTimerRef.current) window.clearTimeout(panelCloseTimerRef.current);
     panelCloseTimerRef.current = window.setTimeout(closePanel, 1800);
   };
+
   const toggleProjectPanel = (projectId) => {
     if (String(selectedProjectId) === String(projectId)) closePanel();
     else {
@@ -263,6 +265,7 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
       setSelectedProjectId(projectId);
     }
   };
+
   const openChildPanel = (entry) => {
     clearPanelTimer();
     setPanelStack((current) => {
@@ -354,6 +357,15 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
   }, [welcomeComplete, projects]);
 
   useEffect(() => {
+    if (!textResponse || "") return undefined;
+    announceCoreMessage(textResponse, "Response");
+    return () => {
+      if (messageStreamRef.current) window.clearInterval(messageStreamRef.current);
+      if (messageExpiryRef.current) window.clearTimeout(messageExpiryRef.current);
+    };
+  }, [textResponse]);
+
+  useEffect(() => {
     if (selectedProjectId !== null) schedulePanelClose();
     return () => {
       if (panelCloseTimerRef.current) window.clearTimeout(panelCloseTimerRef.current);
@@ -375,43 +387,6 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
       commandRef.current.style.setProperty("--parallax-x", "0");
       commandRef.current.style.setProperty("--parallax-y", "0");
     }
-  };
-
-  const openProject = (projectId) => onNavigate(`/projects/${encodeURIComponent(projectId)}`);
-  const renderSatellite = ({ project, projectId, status, counts, layout }, stationary = false) => {
-    const focused = projectId === String(selectedProjectId);
-    const x = 50 + (layout.x / 900000) * 42;
-    const y = 50 + (layout.y / 900000) * 35;
-    return (
-      <article
-        key={projectId}
-        className={`holo-satellite${stationary ? " holo-satellite--stationary" : ""}`}
-        data-project-id={projectId}
-        data-status={status}
-        data-focused={focused}
-        data-expanded={focused}
-        style={{ "--sat-x": `${x}%`, "--sat-y": `${y}%`, "--sat-z": `${layout.z / 100000}`, "--sat-color": STATUS_COLORS[status] }}
-      >
-        <button
-          type="button"
-          className="holo-satellite__button"
-          onClick={() => toggleProjectPanel(projectId)}
-          aria-label={`${focused ? "Collapse" : "Expand"} ${project.project_name} project controls`}
-          aria-expanded={focused}
-        >
-          <span className="holo-satellite__signal" aria-hidden="true" />
-          <strong>{project.project_name}</strong>
-          <small>
-            {statusLabel(status)} · {counts.environments} ENV · {counts.monitors} MON
-          </small>
-          {focused && (
-            <span className="holo-satellite__detail">
-              {counts.environments} environments · {counts.monitors} monitors
-            </span>
-          )}
-        </button>
-      </article>
-    );
   };
 
   return (
@@ -466,13 +441,6 @@ export default function ProjectSystemMap({ projects, onNavigate, welcomeName, on
           </aside>
         )}
       </div>
-      {/* Depricating this block in favor of the projectOrb on canvas rendering. */}
-      {/* <div id="project-satellites" className="holo-satellites" aria-label="Project satellites">
-        <div className="holo-satellites__orbit">
-          {projectRecords.filter(({ projectId }) => projectId !== String(selectedProjectId)).map((record) => renderSatellite(record))}
-        </div>
-        {projectRecords.filter(({ projectId }) => projectId === String(selectedProjectId)).map((record) => renderSatellite(record, true))}
-      </div> */}
       <div className="holo-command__controls" aria-label="Holographic view controls">
         <button type="button" onClick={() => setZoom((value) => Math.min(1.3, value + 0.1))} aria-label="Zoom in">
           ＋

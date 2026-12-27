@@ -5,6 +5,7 @@ import json
 from fastapi import APIRouter, Depends, Request
 from fastapi.encoders import jsonable_encoder
 from redis.asyncio import Redis
+from cache.keys import project_cache_key, invalidate_project_cache
 
 from auth.dependencies import get_current_user
 from schemas.user import AuthorizedUser
@@ -19,17 +20,6 @@ from repositories.projects import (
 
 router = APIRouter()
 
-def monitor_cache_key(
-    user_id: UUID,
-    project_id: UUID | None = None,
-) -> str:
-    return (
-        f"projects:"
-        f"{str(user_id).replace("-", "")}:"
-        f"{str(project_id).replace("-", "") or 'all'}"
-    )
-
-
 @router.get("", summary="Get all projects for the current user")
 @router.get("/{project_id}", summary="Get a specific project for the current user")
 async def fetch_projects(
@@ -39,7 +29,7 @@ async def fetch_projects(
 ) -> dict[Any, Any]:
     redis: Redis = request.app.state.redis
 
-    cache_key = monitor_cache_key(
+    cache_key = project_cache_key(
         user_id=current_user.id,
         project_id=project_id
     )
@@ -74,11 +64,7 @@ async def new_project(
 
     redis: Redis = request.app.state.redis
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id
-        )
-    )
+    await invalidate_project_cache(redis, current_user.id)
 
     return new_project
 
@@ -99,12 +85,7 @@ async def edit_project(
         project_id=project_id
     )
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id
-        )
-    )
+    await invalidate_project_cache(redis, current_user.id, project_id)
 
     return updated_project
 
@@ -123,11 +104,6 @@ async def trash_project(
         user_id=current_user.id
     )
 
-    await redis.delete(
-        monitor_cache_key(
-            user_id=current_user.id,
-            project_id=project_id
-        )
-    )
+    await invalidate_project_cache(redis, current_user.id, project_id)
 
     return deleted

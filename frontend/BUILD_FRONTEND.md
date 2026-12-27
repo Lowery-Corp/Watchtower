@@ -80,6 +80,8 @@ Do not assume that an endpoint exists solely because a UI concept would be usefu
 - Confirm API URLs are configurable and no secrets are committed.
 - Confirm authenticated requests send the required credentials.
 - Confirm errors are understandable to the user.
-- Confirm responsive behavior at desktop and mobile widths.
+- Confirm responsive behavior at desktop, tablet, and mobile widths.
 - Run the frontend build when dependencies are available.
 - Update `FEATURES.md` before handing off the work.
+
+From the repository root, run `npm run build --prefix frontend` and `npm test --prefix frontend/tests/e2e` after installing the test-only Playwright dependency and Chromium as described in `tests/README.md`. The default browser suite mocks the API to verify authentication, navigation, validation, retries, nested resource controls, and uncaught browser errors across all three viewport sizes. The opt-in live browser cases require disposable PostgreSQL and Redis; use the root-level commands in `tests/README.md` for those flows.

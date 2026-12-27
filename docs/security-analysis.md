@@ -5,6 +5,8 @@ Scope: `/srv/projects/personal/Watchtower` source tree, Docker Compose files, Do
 
 Assessment type: source/configuration review with unauthenticated production probes. This is not a penetration test. No user password, production token, private key, or deployment secret was accessed or recorded.
 
+Remediation update (2026-12-26): H-01's source-level issue has been addressed by a static Nginx production image and runtime API URL configuration. C-01 and H-05 have now been addressed in source by removing the in-memory database and fixed default key, adding PostgreSQL models and a migration, and storing only one-way API-key digests. Existing keys exposed by the historical source should be rotated. The original assessment below records the 2026-12-07 state; it does not claim the updated code has been deployed or that the other findings are resolved.
+
 ## Executive summary
 
 Watchtower has useful baseline controls: authentication is delegated to Vaults, API keys are compared with `hmac.compare_digest`, CORS is restricted to the configured frontend origin, cookies are marked `HttpOnly` and `Secure`, and the deployment workflow uses immutable commit-tagged image tags.

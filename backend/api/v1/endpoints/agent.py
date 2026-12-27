@@ -5,17 +5,15 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth.api_key_dependencies import get_current_api_key_user
-from db.database import database
+from repositories.projects import get_projects
 from schemas.user import AuthorizedUser
 from services.monitor_statistics import build_monitor_statistics
 
 router = APIRouter()
 
 
-def _monitor_rows(user_id: UUID, project_id: UUID | None = None) -> list[dict[str, Any]]:
-    user_data = database.get(user_id)
-    if not user_data:
-        return []
+async def _monitor_rows(user_id: UUID, project_id: UUID | None = None) -> list[dict[str, Any]]:
+    user_data = await get_projects(user_id)
     rows = []
     for raw_project_id, project in user_data.get("projects", {}).items():
         if project_id is not None and raw_project_id != project_id:
@@ -54,7 +52,7 @@ async def get_all_agent_monitors(
 ) -> dict[str, Any]:
     if start and end and start > end:
         raise HTTPException(status_code=422, detail="from must be before to")
-    rows = _monitor_rows(current_user.id)
+    rows = await _monitor_rows(current_user.id)
     return {"count": len(rows), "monitors": [_serialize(row, start, end) for row in rows]}
 
 
@@ -67,9 +65,9 @@ async def get_project_agent_monitors(
 ) -> dict[str, Any]:
     if start and end and start > end:
         raise HTTPException(status_code=422, detail="from must be before to")
-    if project_id not in database.get(current_user.id, {}).get("projects", {}):
+    if not await get_projects(current_user.id, project_id):
         raise HTTPException(status_code=404, detail="Project not found")
-    rows = _monitor_rows(current_user.id, project_id)
+    rows = await _monitor_rows(current_user.id, project_id)
     return {"count": len(rows), "monitors": [_serialize(row, start, end) for row in rows]}
 
 
@@ -82,7 +80,7 @@ async def get_monitor_agent_stats(
 ) -> dict[str, Any]:
     if start and end and start > end:
         raise HTTPException(status_code=422, detail="from must be before to")
-    for row in _monitor_rows(current_user.id):
+    for row in await _monitor_rows(current_user.id):
         if row["monitor_id"] == monitor_id:
             return {
                 "project_id": row["project_id"],
