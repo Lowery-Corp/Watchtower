@@ -59,3 +59,5 @@
 - Project satellite panels are responsive and transient: they close after 1.8 seconds without pointer/focus interaction, while re-entry keeps them open; clicking the active satellite or rail item, the panel header, the close button, or Escape closes the panel.
 
 - The command-deck greeting panel was replaced by a transient AI-core welcome bubble that appears when the overview mounts, points toward the core, and expires after 4.2 seconds.
+
+- Production UI palette uses warm graphite surfaces and cream text across auth, tables, and nested project panels. The Holo core and controls retain cyan/blue cues; status badges and legends use green for nominal and amber/red for degraded/fault states, while nominal project orbs stay cyan.

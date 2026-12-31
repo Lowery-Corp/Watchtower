@@ -3,7 +3,7 @@
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #e2e8f0;
-  background: #020617;
+  background: #100f0e;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -22,13 +22,13 @@ body {
   display: grid;
   place-items: center;
   padding: 2rem;
-  background: radial-gradient(circle at top, #1e293b, #020617 60%);
+  background: radial-gradient(circle at top, #28231e, #100f0e 60%);
 }
 
 .hero-card {
   width: min(100%, 44rem);
   padding: clamp(2rem, 6vw, 5rem);
-  border: 1px solid #334155;
+  border: 1px solid #51473d;
   border-radius: 1.5rem;
   background: rgba(15, 23, 42, 0.82);
   box-shadow: 0 2rem 6rem rgba(0, 0, 0, 0.35);
@@ -74,11 +74,11 @@ code {
 /* Watchtower control-room UI */
 :root {
   font-family: Manrope, Inter, system-ui, sans-serif;
-  color: #e8eef8;
-  background: #0b111a;
+  color: #f4eadb;
+  background: #100f0e;
 }
 body {
-  background: #0b111a;
+  background: #100f0e;
 }
 button,
 input {
@@ -89,14 +89,14 @@ input {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: radial-gradient(circle at top, #1c2d45, #0b111a 62%);
+  background: radial-gradient(circle at top, #28231e, #100f0e 62%);
 }
 .auth-card {
   width: min(100%, 430px);
   padding: 36px;
-  border: 1px solid #2a3a50;
+  border: 1px solid #39332e;
   border-radius: 20px;
-  background: #121d2b;
+  background: #211e1b;
   box-shadow: 0 28px 80px #0007;
 }
 .logo {
@@ -132,41 +132,41 @@ input {
   font-size: 42px;
 }
 .muted {
-  color: #8c9bb0;
+  color: #a99b8b;
   line-height: 1.6;
 }
 .tabs {
   display: flex;
   gap: 24px;
   margin: 26px 0;
-  border-bottom: 1px solid #2b3a4d;
+  border-bottom: 1px solid #39332e;
 }
 .tabs button {
   padding: 0 0 12px;
   border: 0;
   border-bottom: 2px solid transparent;
-  color: #738399;
+  color: var(--ink-muted);
   background: transparent;
   font-weight: 700;
 }
 .tabs button.active {
-  color: #eef4ff;
+  color: #f4eadb;
   border-color: #67a1ff;
 }
 label {
   display: grid;
   gap: 8px;
   margin: 16px 0;
-  color: #aebbd0;
+  color: #d5c8b8;
   font-size: 13px;
   font-weight: 600;
 }
 input {
   padding: 12px;
-  border: 1px solid #34455d;
+  border: 1px solid #51473d;
   border-radius: 8px;
-  color: #eef4ff;
-  background: #0f1926;
+  color: #f4eadb;
+  background: #191715;
   outline: none;
 }
 input:focus {
@@ -200,7 +200,7 @@ input:focus {
 }
 .dashboard {
   height: 100vh;
-  background: #0b111a;
+  background: #100f0e;
 }
 .dashboard header {
   height: 72px;
@@ -208,7 +208,7 @@ input:focus {
   align-items: center;
   justify-content: space-between;
   padding: 0 max(20px, calc((100vw - 1160px) / 2));
-  border-bottom: 1px solid #1f2c3d;
+  border-bottom: 1px solid #39332e;
 }
 .wordmark {
   display: flex;
@@ -220,16 +220,16 @@ input:focus {
   display: flex;
   align-items: center;
   gap: 16px;
-  color: #8e9db1;
+  color: #a99b8b;
   font: 11px monospace;
 }
 .account button,
 .refresh {
   padding: 9px 12px;
-  border: 1px solid #33445d;
+  border: 1px solid #51473d;
   border-radius: 8px;
-  color: #b9c7d9;
-  background: #121e2d;
+  color: #d5c8b8;
+  background: #211e1b;
 }
 .content {
   width: 100vw;
@@ -284,7 +284,7 @@ input:focus {
   font-size: 18px;
 }
 .section-title span {
-  color: #72849a;
+  color: #887c70;
   font: 11px monospace;
 }
 .cards {
@@ -296,9 +296,9 @@ input:focus {
 .card,
 .details article {
   padding: 20px;
-  border: 1px solid #2a394d;
+  border: 1px solid #39332e;
   border-radius: 11px;
-  background: #131e2b;
+  background: #211e1b;
 }
 .card {
   min-height: 190px;
@@ -348,7 +348,7 @@ input:focus {
 .card code {
   display: block;
   margin-top: 18px;
-  color: #65758a;
+  color: #887c70;
   font: 10px monospace;
 }
 .details {
@@ -370,7 +370,7 @@ input:focus {
   width: min(calc(100% - 40px), 1160px);
   margin: auto;
   padding: 20px 0 28px;
-  border-top: 1px solid #1f2c3d;
+  border-top: 1px solid #39332e;
   color: #718197;
   font: 10px monospace;
 }
@@ -382,7 +382,7 @@ input:focus {
   display: grid;
   place-items: center;
   color: #8a9ab0;
-  background: #0b111a;
+  background: #100f0e;
 }
 @media (max-width: 700px) {
   .auth-card {
@@ -419,7 +419,7 @@ input:focus {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: #0f1824ee;
+  background: #191715ee;
   backdrop-filter: blur(14px);
 }
 .wordmark {
@@ -439,15 +439,15 @@ input:focus {
   border: 0;
   border-radius: 7px;
   padding: 8px 11px;
-  color: #7f8fa5;
+  color: #a99b8b;
   background: transparent;
   font-size: 12px;
   font-weight: 700;
 }
 .dashboard nav button:hover,
 .dashboard nav button.active {
-  color: #e8f0fc;
-  background: #1c2b40;
+  color: #f4eadb;
+  background: #2c2723;
 }
 .overview-details {
   margin-top: 48px;
@@ -466,23 +466,23 @@ input:focus {
 
 /* Signal Room design tokens */
 :root {
-  --canvas: #0a0f16;
-  --canvas-raised: #101824;
-  --surface: #141e2a;
-  --surface-inset: #0f1823;
-  --surface-hover: #1a2a3c;
-  --ink: #f1f5fb;
-  --ink-soft: #c4d0df;
-  --ink-muted: #8292a7;
-  --ink-faint: #5c6d82;
+  --canvas: #100f0e;
+  --canvas-raised: #191715;
+  --surface: #211e1b;
+  --surface-inset: #171513;
+  --surface-hover: #2c2723;
+  --ink: #f4eadb;
+  --ink-soft: #d5c8b8;
+  --ink-muted: #a99b8b;
+  --ink-faint: #887c70;
   --accent: #65a7ff;
   --accent-strong: #2f7be8;
   --status-good: #58d29b;
   --status-warning: #e7b65d;
   --status-bad: #f47783;
-  --status-pending: #8ca0ba;
-  --line: #26384d;
-  --line-strong: #3b5675;
+  --status-pending: #a99b8b;
+  --line: #39332e;
+  --line-strong: #5c5046;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -523,7 +523,7 @@ button:active,
   outline-offset: 3px;
 }
 ::selection {
-  color: #06111f;
+  color: #100f0e;
   background: var(--accent);
 }
 @media (prefers-reduced-motion: reduce) {
