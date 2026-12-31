@@ -14,7 +14,7 @@
 }
 .monitors-heading h2 {
   margin: 0;
-  color: #e8eef8;
+  color: #f4eadb;
   font-size: 24px;
   letter-spacing: -0.035em;
 }
@@ -126,20 +126,20 @@
 }
 .monitor-row.expanded td {
   border-bottom-color: transparent;
-  background: #17263a;
+  background: var(--surface-inset);
 }
 .uptime-subrow:hover {
   background: transparent !important;
 }
 .uptime-subrow > td {
   padding: 0 16px 18px;
-  background: #17263a;
+  background: var(--surface-inset);
 }
 .uptime-panel {
   padding: 18px;
-  border: 1px solid #30445f;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #101a28;
+  background: var(--surface);
 }
 .uptime-summary {
   display: grid;
@@ -154,25 +154,25 @@
   justify-content: center;
   gap: 7px;
   padding: 11px 13px;
-  border: 1px solid #27384e;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #142032;
+  background: var(--surface-hover);
 }
 .uptime-summary > div > span:first-child {
-  color: #78899f;
+  color: var(--ink-muted);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 .uptime-summary strong {
-  color: #e5edf9;
+  color: var(--ink);
   font-size: 15px;
 }
 .uptime-table-wrap {
   max-height: 360px;
   overflow: auto;
-  border: 1px solid #27384e;
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 .uptime-history-table {
@@ -182,14 +182,14 @@
 .uptime-history-table th,
 .uptime-history-table td {
   padding: 11px 13px;
-  border-bottom: 1px solid #25364b;
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 .uptime-history-table th {
   position: sticky;
   top: 0;
-  color: #8292a8;
-  background: #172438;
+  color: var(--ink-muted);
+  background: var(--surface-hover);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -198,13 +198,13 @@
   border-bottom: 0;
 }
 .uptime-history-table time {
-  color: #a6b4c6;
+  color: var(--ink-soft);
   font: 13px monospace;
 }
 .uptime-empty {
   margin: 0;
   padding: 20px;
-  color: #8494a9;
+  color: var(--ink-muted);
   font-size: 14px;
   text-align: center;
 }

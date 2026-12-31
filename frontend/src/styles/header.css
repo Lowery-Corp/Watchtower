@@ -3,7 +3,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: #0f1824ee;
+  background: #191715ee;
   backdrop-filter: blur(14px);
 }
 .wordmark {
@@ -17,7 +17,7 @@
   border: 0;
   border-radius: 7px;
   padding: 8px 11px;
-  color: #7f8fa5;
+  color: #a99b8b;
   background: transparent;
   font-size: 12px;
   font-weight: 700;
@@ -26,8 +26,8 @@
 }
 .dashboard nav a:hover,
 .dashboard nav a.active {
-  color: #e8f0fc;
-  background: #1c2b40;
+  color: #f4eadb;
+  background: #2c2723;
 }
 
 @media (max-width: 620px) {
@@ -41,7 +41,7 @@
     order: 3;
     width: 100%;
     margin: 10px 0 0;
-    border-top: 1px solid #223044;
+    border-top: 1px solid #39332e;
     padding-top: 8px;
   }
   .dashboard nav a {

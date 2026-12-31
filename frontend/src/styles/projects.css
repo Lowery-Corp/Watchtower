@@ -15,7 +15,7 @@
   justify-content: space-between;
   margin: 44px 0 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #223044;
+  border-bottom: 1px solid #39332e;
 }
 .projects-toolbar strong {
   font-size: 14px;
@@ -35,7 +35,7 @@
   border-radius: 14px;
   color: #8190a4;
   text-align: center;
-  background: #101925;
+  background: #191715;
 }
 .projects-empty h2 {
   margin: 18px 0 7px;
@@ -102,9 +102,9 @@
 .project-form-panel {
   width: min(100%, 500px);
   padding: 26px;
-  border: 1px solid #344760;
+  border: 1px solid var(--line);
   border-radius: 15px;
-  background: #131e2c;
+  background: var(--surface);
   box-shadow: 0 30px 90px #000a;
 }
 .project-form-heading {
@@ -130,18 +130,18 @@
 }
 .project-form-panel label span {
   float: right;
-  color: #65758a;
+  color: var(--ink-muted);
   font-weight: 400;
 }
 .project-form-panel textarea {
   width: 100%;
   resize: vertical;
   padding: 12px;
-  border: 1px solid #34455d;
+  border: 1px solid #51473d;
   border-radius: 8px;
   outline: none;
-  color: #eef4ff;
-  background: #0f1926;
+  color: #f4eadb;
+  background: #191715;
   font: inherit;
 }
 .project-form-panel textarea:focus {
@@ -154,10 +154,10 @@
   margin-top: 22px;
 }
 .secondary-button {
-  border: 1px solid #34455d;
+  border: 1px solid #51473d;
   border-radius: 8px;
   padding: 10px 14px;
-  color: #aebbd0;
+  color: #d5c8b8;
   background: transparent;
 }
 .project-submit {
